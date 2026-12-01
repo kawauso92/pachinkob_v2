@@ -1217,9 +1217,11 @@ function getEventCountMap() {
 }
 async function fetchAutoEvents() {
   // 本番: GASのgetAutoEvents（自動イベント＋取材判定＋収集状態）
+  let gasStatus = [];
   try {
     const res = await gasFetch(GAS_URL + '?action=getAutoEvents', { redirect: 'follow', cache: 'no-store' });
     const data = await res.json();
+    gasStatus = Array.isArray(data && data.status) ? data.status : [];
     if (data && Array.isArray(data.events) && data.events.length) {
       AUTO_EVENT_JUDGEMENTS = Array.isArray(data.judgements) ? data.judgements : [];
       AUTO_EVENT_STATUS = (data.status && typeof data.status === 'object') ? data.status : [];
@@ -1230,13 +1232,13 @@ async function fetchAutoEvents() {
   } catch (e) {}
   // 移行期間のフォールバック: GAS未デプロイ（getAutoEventsが失敗・空）のときだけ
   // 従来のGitHub Pagesのevents.jsonを読む。判定情報が無いため全件表示・切り替え非表示になる。
+  AUTO_EVENT_JUDGEMENTS = [];
+  AUTO_EVENT_STATUS = gasStatus.concat({source:'GAS', warning:true});
+  HAS_EVENT_JUDGEMENTS = false;
+  AUTO_EVENT_UPDATED_AT = '';
   try {
     const res = await fetch(AUTO_EVENTS_URL, { redirect: 'follow' });
     const data = await res.json();
-    AUTO_EVENT_JUDGEMENTS = [];
-    AUTO_EVENT_STATUS = [];
-    HAS_EVENT_JUDGEMENTS = false;
-    AUTO_EVENT_UPDATED_AT = '';
     return Array.isArray(data) ? data.map(item => normalizeEventRecord(item, 'auto')).filter(Boolean) : [];
   } catch (e) {
     return [];

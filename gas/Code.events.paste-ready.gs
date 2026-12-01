@@ -2,6 +2,7 @@
 // 保存 → setupAutoHoshuを1回実行 → 既存デプロイを新バージョンへ更新。
 
 // 公開リポジトリのためIDは載せない。GASに貼り付けた後、実際のスプレッドシートIDに置き換える。
+// 公開リポジトリのためIDは載せない。GASに貼り付けた後、実際のスプレッドシートIDに置き換える。
 const SPREADSHEET_ID = 'YOUR_SPREADSHEET_ID';
 
 // ウォームアップ用（毎朝9時トリガーで実行）
@@ -2024,7 +2025,7 @@ function eventSheet(spreadsheet, name, headers, create) {
 }
 
 function eventCell(value, pattern) {
-  if (value instanceof Date) return Utilities.formatDate(value, 'Asia/Tokyo', pattern);
+  if (value instanceof Date) return Utilities.formatDate(value, 'Asia/Tokyo', pattern || 'yyyy-MM-dd');
   return stockDisplayText(String(value === null || value === undefined ? '' : value));
 }
 

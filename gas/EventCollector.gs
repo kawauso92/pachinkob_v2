@@ -228,7 +228,7 @@ function eventSheet(spreadsheet, name, headers, create) {
 }
 
 function eventCell(value, pattern) {
-  if (value instanceof Date) return Utilities.formatDate(value, 'Asia/Tokyo', pattern);
+  if (value instanceof Date) return Utilities.formatDate(value, 'Asia/Tokyo', pattern || 'yyyy-MM-dd');
   return stockDisplayText(String(value === null || value === undefined ? '' : value));
 }
 

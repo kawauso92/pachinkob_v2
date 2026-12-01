@@ -144,7 +144,10 @@ const responses = new Map([
 context.SPREADSHEET_ID = 'test-id';
 context.SpreadsheetApp = {openById: () => ({getSheetByName: name => sheets.get(name), insertSheet: name => sheet(name)})};
 context.Utilities = {
-  formatDate: (_date, _zone, pattern) => pattern === 'yyyy-MM-dd' ? '2026-10-08' : '2026-10-08 06:10:00',
+  formatDate: (_date, _zone, pattern) => {
+    assert.equal(typeof pattern, 'string', '日付セルの書式は文字列で指定する');
+    return pattern === 'yyyy-MM-dd' ? '2026-10-08' : '2026-10-08 06:10:00';
+  },
   sleep: ms => { calls.push(['sleep', ms]); assert.equal(locked, false); },
 };
 context.PropertiesService = {getScriptProperties: () => ({getProperty: key => ({
@@ -180,6 +183,9 @@ assert.deepEqual(api.events.map(item => item.event), ['新取材', 'エイムス
 assert.equal(api.judgements.length, 2);
 assert.equal(api.status.find(item => item.source === 'ジャンバリ').warning, true);
 assert.equal(api.updatedAt, '2026-10-08 06:10:00');
+// シートが自由入力欄を日付に自動変換しても、API全体を落とさない。
+sheet('取材判定').rows[1][6] = vm.runInContext("new Date('2026-10-08T00:00:00Z')", context);
+assert.equal(run('getAutoEventsForApp()').judgements[0].memo, '2026-10-08');
 run('collectAutoEvents()');
 assert.equal(sheet('自動イベント').rows.length, 3);
 assert.equal(sheet('取材判定').rows.length, 3);

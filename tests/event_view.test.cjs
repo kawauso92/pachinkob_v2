@@ -114,4 +114,14 @@ assert.ok(itemHtml.includes('data-full="公約テキスト"'), '全文を保持'
 context.item = { date: '2026-10-10', store: 'A店', event: '取材Y', area: '大阪', source: 'auto', pledge: '', unjudged: false };
 assert.ok(!call('renderEventItem(item)').includes('推測される公約'), '公約が空なら出さない');
 
-console.log('PASS: イベント画面のP/S切り替え・採否・公約・店の情報・警告');
+// GASがエラーを返し旧データへ切り替わった場合、画面に警告を残す。
+context.gasFetch = async () => ({ json: async () => ({ success:false, error:'format' }) });
+context.fetch = async () => ({ json: async () => [
+  { date:'2026-10-11', store:'店A', event:'旧データ' },
+] });
+(async () => {
+  const fallbackEvents = plain(await call('fetchAutoEvents()'));
+  assert.equal(fallbackEvents.length, 1);
+  assert.equal(call('hasEventStatusWarning(AUTO_EVENT_STATUS)'), true);
+  console.log('PASS: イベント画面のP/S切り替え・採否・公約・店の情報・警告');
+})().catch(error => { console.error(error); process.exitCode = 1; });
