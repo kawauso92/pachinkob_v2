@@ -114,6 +114,25 @@ assert.ok(itemHtml.includes('data-full="公約テキスト"'), '全文を保持'
 context.item = { date: '2026-10-10', store: 'A店', event: '取材Y', area: '大阪', source: 'auto', pledge: '', unjudged: false };
 assert.ok(!call('renderEventItem(item)').includes('推測される公約'), '公約が空なら出さない');
 
+// 上段に今日、下段に明日以降。年をまたいでも過去の予定へ戻さない。
+call(`
+  todayStr = () => '2026-12-30';
+  selectedEventDate = todayStr();
+  HAS_EVENT_JUDGEMENTS = false;
+  MANUAL_EVENTS = [];
+  AUTO_EVENTS = ['2026-11-15','2027-01-01','2026-12-30','2026-12-31']
+    .map(date => ({date, store:'A店', event:'取材', source:'auto'}));
+`);
+const listDates = () => plain(call('getFilteredListEvents().map(item => item.date)'));
+assert.deepEqual(listDates(), ['2026-12-31','2027-01-01']);
+assert.equal(call("getDayEvents('2026-11-15').length"), 1);
+call("AUTO_EVENTS = AUTO_EVENTS.filter(e => e.date !== todayStr()); afterEventsLoaded()");
+assert.equal(call('selectedEventDate'), '2026-12-30');
+call("AUTO_EVENTS = AUTO_EVENTS.slice(0,1); afterEventsLoaded()");
+assert.deepEqual(listDates(), []);
+call("eventPeriod = 'all'");
+assert.deepEqual(listDates(), ['2026-11-15']);
+
 // GASがエラーを返し旧データへ切り替わった場合、画面に警告を残す。
 context.gasFetch = async () => ({ json: async () => ({ success:false, error:'format' }) });
 context.fetch = async () => ({ json: async () => [

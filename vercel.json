@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "mkdir -p dist && cp index.html dist/",
+  "buildCommand": "mkdir -p dist && cp -r index.html cash.js dist/",
   "outputDirectory": "dist",
   "functions": {
     "api/slopachi.js": {

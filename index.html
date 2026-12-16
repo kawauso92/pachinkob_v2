@@ -564,6 +564,7 @@ select option{background:var(--raise);color:var(--fg);}
   </div>
   <!-- 貯玉タブ -->
   <div class="tab-content" id="tab-stock">
+    <div class="stock-card" id="cash-claims" hidden></div>
     <div class="stock-card">
       <div class="stock-title-row">
         <div class="stock-title">貯玉残高</div>
@@ -584,7 +585,7 @@ select option{background:var(--raise);color:var(--fg);}
         <div class="stock-field"><label class="stock-label" for="stock-shop">店</label><select class="set-input" id="stock-shop" onchange="stockUpdateCards()"></select></div>
         <div class="stock-field"><label class="stock-label" for="stock-card">カード</label><input class="set-input" id="stock-card" list="stock-card-options" maxlength="80" placeholder="選択または新規入力"><datalist id="stock-card-options"></datalist></div>
         <div class="stock-field" id="stock-to-field" hidden><label class="stock-label" for="stock-to-card">移動先カード</label><input class="set-input" id="stock-to-card" list="stock-card-options" maxlength="80" placeholder="選択または新規入力"></div>
-        <div class="stock-field" id="stock-amount-field"><label class="stock-label" for="stock-amount">換金額（円）</label><input class="set-input" id="stock-amount" type="number" min="1000" step="1000" oninput="stockUpdatePreview()"></div>
+        <div class="stock-field" id="stock-amount-field"><label class="stock-label" for="stock-amount">換金額（円）</label><input class="set-input" id="stock-amount" type="number" min="500" step="500" oninput="stockUpdatePreview()"></div>
         <div class="stock-field" id="stock-balls-field" hidden><label class="stock-label" for="stock-balls">玉数（移動は正数、手動は±）</label><input class="set-input" id="stock-balls" type="number" step="1"></div>
         <div class="stock-field" id="stock-actual-field" hidden><label class="stock-label" for="stock-actual">実残高（玉）</label><input class="set-input" id="stock-actual" type="number" step="1"></div>
         <div class="stock-field full"><label class="stock-label" for="stock-memo">メモ</label><input class="set-input" id="stock-memo" type="text" maxlength="500"></div>
@@ -696,7 +697,10 @@ select option{background:var(--raise);color:var(--fg);}
           </div>
           <div>
             <div class="detail-label">換金率（玉/100円）</div>
-            <input class="set-input" id="shop-kokan" type="number" placeholder="28">
+            <input class="set-input" id="shop-kokan" type="number" oninput="showRealRate()" step="any" placeholder="28">
+            <label class="detail-label" for="shop-fee">交換所手数料</label>
+            <select id="shop-fee" class="set-input" onchange="showRealRate()"><option value="0">0%</option><option value="2">2%</option></select>
+            <div id="shop-effective" class="set-row-sub"></div>
           </div>
         </div>
         <div style="display:flex;gap:8px;">
@@ -921,10 +925,11 @@ async function gasFetch(url, options = {}) {
 }
 
 const EVENT_PERIODS = [
-  { key: 'all', label: 'すべて' },
+  { key: 'upcoming', label: '明日以降' },
   { key: 'thisWeek', label: '今週' },
   { key: 'nextWeek', label: '来週' },
   { key: 'thisMonth', label: '今月' },
+  { key: 'all', label: 'すべて' },
 ];
 let AUTO_EVENTS = [];
 let MANUAL_EVENTS = [];
@@ -938,7 +943,7 @@ let AUTO_EVENT_UPDATED_AT = '';
 // パチンコ/スロットの表示切り替え（既定はパチンコ。localStorageに保存）
 const EVENT_MODE_KEY = 'eventMode';
 let eventMode = readEventMode();
-let eventPeriod = 'all';
+let eventPeriod = 'upcoming';
 let eventYear = new Date().getFullYear();
 let eventMonth = new Date().getMonth();
 let selectedEventDate = todayStr();
@@ -1202,6 +1207,12 @@ function getDayEvents(dateStr) {
   return orderEventList(getEventVisibleList().filter(item => item.date === dateStr));
 }
 function getFilteredListEvents() {
+  if (eventPeriod === 'upcoming') {
+    const today = todayStr();
+    // 日付を優先し、同じ日の中では判定済みを先にする。
+    return orderEventList(getEventVisibleList().filter(item => item.date > today))
+      .sort((a, b) => a.date.localeCompare(b.date));
+  }
   return orderEventList(getEventVisibleList().filter(eventMatchesPeriod));
 }
 function getEventCountMap() {
@@ -1296,13 +1307,8 @@ function applyEventCache(rec) {
   EVENT_NOTES = (rec.notes && typeof rec.notes === 'object') ? rec.notes : {};
   EVENTS_ALL = dedupeEvents([...AUTO_EVENTS, ...MANUAL_EVENTS]);
 }
-// 読み込んだあとの後始末（選択日の調整と再描画）
+// 選択日が0件でも別の日へ移動せず、そのまま再描画する。
 function afterEventsLoaded() {
-  // 選択日が表示対象に無ければ、表示中で最も早い日付を選ぶ
-  if (!getDayEvents(selectedEventDate).length) {
-    const dates = getEventVisibleList().map(item => item.date).filter(Boolean).sort();
-    if (dates.length) selectedEventDate = dates[0];
-  }
   tabDirty.events = true;
   tabDirty.hoshu = true;
   if (currentTab === 'events') {
@@ -2841,13 +2847,16 @@ function renderSetting() {
 
 // ---------- 店 ----------
 function renderShopList() {
+  const fee=document.getElementById('shop-fee');
+  fee.disabled=MASTERS.shops.length>0 && MASTERS.shops.every(s=>s.feePct===undefined);
+  fee.options[0].textContent=fee.disabled?'旧GAS・未対応':'0%';
   const el = document.getElementById('set-shop-list');
   if (!MASTERS.shops.length) { el.innerHTML = '<div class="empty" style="padding:16px">データなし</div><button class="set-btn-add" onclick="newShop()">＋ 店を追加</button>'; return; }
   el.innerHTML = MASTERS.shops.map((s,i) => `
     <div class="set-row ${editingShopIdx===i?'selected':''}">
       <div class="set-row-name">
-        <div>${s.name}</div>
-        <div class="set-row-sub">換金率 ${s.kokan}玉/100円</div>
+        <div>${escapeHtml(s.name)}</div>
+        <div class="set-row-sub">${s.feePct===undefined ? "換金率 "+Number(s.kokan)+"玉/100円" : "額面 "+Number(s.kokan)+"玉 ／ "+Number(s.feePct)+"% ／ 実質 "+(s.kokan/(1-Number(s.feePct||0)/100)).toFixed(3)+"玉"}</div>
       </div>
       <div class="set-row-actions">
         <button class="set-icon-btn edit" onclick="editShop(${i})">編集</button>
@@ -2860,7 +2869,7 @@ function newShop() {
   editingShopIdx = null;
   document.getElementById('set-shop-form-title').textContent = '新規追加';
   document.getElementById('shop-name').value  = '';
-  document.getElementById('shop-kokan').value = '';
+  document.getElementById('shop-kokan').value = ''; document.getElementById('shop-fee').value='0';showRealRate();
   renderShopList();
 }
 
@@ -2869,15 +2878,14 @@ function editShop(i) {
   const s = MASTERS.shops[i];
   document.getElementById('set-shop-form-title').textContent = '編集：' + s.name;
   document.getElementById('shop-name').value  = s.name;
-  document.getElementById('shop-kokan').value = s.kokan;
+  document.getElementById('shop-kokan').value = s.kokan; document.getElementById('shop-fee').value=String(s.feePct||0);showRealRate();
   renderShopList();
   document.getElementById('set-shop-form').scrollIntoView({behavior:'smooth'});
 }
 
 function deleteShop(i) {
   showConfirm(`「${MASTERS.shops[i].name}」を削除しますか？`, async () => {
-    MASTERS.shops.splice(i,1);
-    await saveMaster('shops', MASTERS.shops);
+    if(!await persistShopList(MASTERS.shops.filter((_,j)=>i!==j)))return;
     renderShopList();
   });
 }
@@ -2886,15 +2894,14 @@ async function saveShop() {
   const name  = document.getElementById('shop-name').value.trim();
   const kokan = parseFloat(document.getElementById('shop-kokan').value);
   if (!name) { alert('店名を入力してください'); return; }
-  if (editingShopIdx !== null) {
-    MASTERS.shops[editingShopIdx] = {name, kokan};
-  } else {
-    MASTERS.shops.push({name, kokan});
-  }
-  await saveMaster('shops', MASTERS.shops);
+  if(!Number.isFinite(kokan)||kokan<=0)return alert('額面交換率を確認してください');
+  const shops=MASTERS.shops.slice();
+  const feePct=Number(document.getElementById('shop-fee').value);
+  shops[editingShopIdx??shops.length]={name,kokan,feePct};
+  if(!await persistShopList(shops))return;
   editingShopIdx = null;
   document.getElementById('shop-name').value  = '';
-  document.getElementById('shop-kokan').value = '';
+  document.getElementById('shop-kokan').value = ''; document.getElementById('shop-fee').value='0';showRealRate();
   document.getElementById('set-shop-form-title').textContent = '新規追加';
   renderShopList();
 }
@@ -3750,14 +3757,16 @@ function deleteHoshuResult(id) {
 // =============================================
 // 貯玉台帳
 // =============================================
+let cashServerReady=false;
 let stockRows = [], stockBalances = [], stockSelected = null, stockEditId = null;
 
 function stockRedemptionPreview(amount, rate) {
   const yen = Number(amount);
   const kokan = Number(rate);
-  if (!Number.isSafeInteger(yen) || yen <= 0 || yen % 1000 !== 0) throw new Error('換金額は1000円単位で入力してください');
+  if (!Number.isSafeInteger(yen) || yen <= 0 || yen % 500 !== 0) throw new Error('換金額は500円単位で入力してください');
   if (!Number.isFinite(kokan) || kokan <= 0) throw new Error('店の交換率を確認してください');
   const balls = Math.round(yen * kokan / 100);
+  if(yen%1000 && Math.abs(balls-yen*kokan/100)>1e-7)throw Error('端玉が発生します。交換額を変更してください');
   if (!Number.isSafeInteger(balls)) throw new Error('換金玉数が大きすぎます');
   return balls;
 }
@@ -3803,6 +3812,9 @@ async function stockLoad(force) {
     ]);
     if (!Array.isArray(balances.balances) || !Array.isArray(ledger.rows)) throw new Error('台帳データの形式が不正です');
     stockBalances = balances.balances;
+    cashServerReady=ledger.cashVersion===1;
+    const amountInput=document.getElementById('stock-amount');
+    amountInput.step=amountInput.min=cashServerReady?'500':'1000';
     stockRows = ledger.rows;
     stockRender();
     stockUpdateShops();
@@ -3822,6 +3834,7 @@ async function stockReload() {
 }
 
 function stockRender() {
+  renderCashClaims();
   const list = document.getElementById('stock-balances');
   const shops = [...new Set(stockBalances.map(item => item.shop))];
   list.innerHTML = shops.length ? shops.map(shop => `<div class="stock-title">${escapeHtml(shop)}</div>` +
@@ -3851,8 +3864,8 @@ function stockRenderHistory() {
   document.getElementById('stock-history').innerHTML = rows.length ? rows.map(row => {
     const index = stockRows.indexOf(row);
     return `<div class="stock-history${row.status === '取消' ? ' void' : ''}"><div class="stock-history-main"><span>${escapeHtml(row.date)}　${escapeHtml(row.type)}</span><strong>${row.balls > 0 ? '+' : ''}${Number(row.balls).toLocaleString('ja-JP')} 玉</strong></div>
-      <div class="stock-history-sub">${row.amount ? '¥' + Number(row.amount).toLocaleString('ja-JP') + '　' : ''}${escapeHtml(row.memo)}${row.status === '取消' ? '　取消' : ''}</div>
-      ${row.status === '有効' ? `<div class="stock-actions"><button onclick="stockOpenEdit(${index})">修正</button><button onclick="stockVoid(${index})">取消</button></div>` : ''}</div>`;
+      <div class="stock-history-sub">${row.amount ? '¥' + Number(row.amount).toLocaleString('ja-JP') + '　' : ''}${escapeHtml(cashDescription(row))}${row.status === '取消' ? '　取消' : ''}</div>
+      ${row.status === '有効' && !cashMeta(row) ? `<div class="stock-actions"><button onclick="stockOpenEdit(${index})">修正</button><button onclick="stockVoid(${index})">取消</button></div>` : ''}</div>`;
   }).join('') : '<div class="stock-help">履歴はありません。</div>';
 }
 
@@ -3947,6 +3960,7 @@ async function stockSubmit() {
   let detail = '';
   try {
     if (request.type === '換金') {
+      if (!cashServerReady && Number(input.amount)%1000)throw new Error('500円単位の換金はGAS更新後に使えます');
       if (input.amount === '') throw new Error('換金額を入力してください');
       const balls = stockRedemptionPreview(request.amount, master && master.kokan);
       const balance = (stockBalances.find(item => item.shop === request.shop && item.card === request.card) || {balance:0}).balance;
@@ -3981,5 +3995,6 @@ async function stockVoid(index) {
   } catch (caught) { error.textContent = '結果を確認できません。台帳を更新してから確認してください: ' + caught.message; }
 }
 </script>
+<script src="cash.js"></script>
 </body>
 </html>
