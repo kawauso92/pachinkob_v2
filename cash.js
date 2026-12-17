@@ -1,53 +1,94 @@
 // 回収状況は貯玉台帳の換金行ごとに記録し、報酬とは相殺しない。
+// 精算タブでは全履歴の台帳（stockRows）から有効なCASH1行をすべて使う。
 function cashMeta(row) {
- if(row.type!=='換金'||!row.memo?.startsWith('CASH1:'))return null
+ if(!row||row.type!=='換金'||typeof row.memo!=='string'||!row.memo.startsWith('CASH1:'))return null
  try{
    const m=JSON.parse(row.memo.slice(6))
-   return typeof m.uchi==='string'&&Number.isSafeInteger(m.extra)&&typeof m.paid==='boolean'?m:null
+   return m&&typeof m.uchi==='string'&&Number.isSafeInteger(m.extra)&&typeof m.paid==='boolean'?m:null
  }catch{return null}
 }
 function cashDescription(row) {
  const m=cashMeta(row)
- return !m?row.memo:[m.uchi,'手数料 '+m.fee+'円','持ち帰り '+(m.extra-m.fee)+'円','請求 '+m.extra+'円',m.paid?'回収済':'未回収'].join(' ／ ')
+ return !m?(row&&row.memo?row.memo:''):[m.uchi,'手数料 '+m.fee+'円','持ち帰り '+(m.extra-m.fee)+'円','請求 '+m.extra+'円',m.paid?'回収済':'未回収'].join(' ／ ')
 }
+// 全履歴から途中換金の請求を拾う（取消行・請求0は除く）
+function collectCashClaims(rows){
+ const out=[]
+ ;(Array.isArray(rows)?rows:[]).forEach(row=>{
+   if(!row||row.status!=='有効')return
+   const m=cashMeta(row)
+   if(!m||!m.extra)return
+   out.push({row,m,id:row.id!=null?row.id:row.rowNumber,date:String(row.date||'').slice(0,10),uchi:m.uchi,extra:Number(m.extra),fee:Number(m.fee)||0,paid:!!m.paid,shop:row.shop||'',card:row.card||''})
+ })
+ return out
+}
+// 日付×打ち手でまとめる
+function cashClaimsByDay(rows){
+ const map=new Map()
+ collectCashClaims(rows).forEach(item=>{
+   const key=item.date+'\u0001'+item.uchi
+   if(!map.has(key))map.set(key,{date:item.date,uchi:item.uchi,claims:[],unpaid:0,total:0})
+   const g=map.get(key)
+   g.claims.push(item)
+   g.total+=item.extra
+   if(!item.paid)g.unpaid+=item.extra
+ })
+ return [...map.values()]
+}
+// 個別・まとめての回収／取消。失敗時は例外を投げる（呼び出し側で再読込）
+async function cashSetClaimsPaid(ids,paid,rows){
+ const items=collectCashClaims(rows!==undefined?rows:stockRows)
+ for(const id of ids){
+   const item=items.find(x=>String(x.id)===String(id))
+   if(!item)throw new Error('請求が見つかりません')
+   await stockApi(GAS_URL,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'cashPaid',id:item.row.id,version:item.m.version,paid:!!paid})})
+ }
+}
+async function cashUpdateAndReload(ids,paid){
+ try{
+   await cashSetClaimsPaid(ids,paid)
+ }catch(error){
+   alert('回収状態を確認してください。'+(error&&error.message?error.message:''))
+ }finally{
+   await stockReload()
+   if(typeof renderSettle==='function')renderSettle()
+ }
+}
+// 旧・貯玉タブ内の請求表示（#cash-claims がある場合のみ）。精算タブでは index.html 側で描画する。
 function renderCashClaims(){
  const area=document.getElementById('cash-claims')
- const groups=new Map()
- for(const row of stockRows){
-   const m=cashMeta(row)
-   if(!m||row.status!=='有効'||!m.extra)continue
-   if(!groups.has(m.uchi))groups.set(m.uchi,[])
-   groups.get(m.uchi).push({row,m})
- }
- area.hidden=!groups.size
+ if(!area)return
+ const groups=cashClaimsByDay(stockRows)
+ area.hidden=!groups.length
  area.replaceChildren()
- for(const [name,items] of groups){
+ for(const group of groups){
+   const name=group.uchi
    const title=document.createElement('div')
    title.className='stock-title'
-   const due=items.filter(x=>!x.m.paid).reduce((s,x)=>s+x.m.extra,0)
-   title.textContent=name+'　未回収 '+due.toLocaleString('ja-JP')+'円'
+   title.textContent=name+'　未回収 '+group.unpaid.toLocaleString('ja-JP')+'円'
    area.append(title)
-   const paid=document.createElement('details')
-   const summary=document.createElement('summary')
-   summary.textContent='回収済み '+items.filter(x=>x.m.paid).length+'件'
-   paid.append(summary)
-   for(const {row,m} of items.reverse()){
+   for(const item of group.claims.slice().reverse()){
      const div=document.createElement('div'),text=document.createElement('span'),btn=document.createElement('button')
      div.className='stock-row'
-     text.textContent=row.date+' '+row.registeredAt.slice(11,16)+'　'+row.shop+' ／ '+row.card+'　'+m.extra+'円'
+     const time=item.row.registeredAt?String(item.row.registeredAt).slice(11,16):''
+     text.textContent=item.date+' '+time+'　'+item.shop+' ／ '+item.card+'　'+item.extra+'円'
      btn.className='event-add-btn';btn.style.flexShrink='0'
-     btn.textContent=m.paid?'未回収に戻す':'回収済にする'
+     btn.textContent=item.paid?'未回収に戻す':'回収済にする'
      btn.onclick=()=>showConfirm(name+'　'+text.textContent+'\n'+btn.textContent+'？',async()=>{
        btn.disabled=true
-       try{
-         await stockApi(GAS_URL,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'cashPaid',id:row.id,version:m.version,paid:!m.paid})})
-       }catch(error){alert('回収状態を確認してください。'+error.message)}
-       finally{await stockReload();btn.disabled=false}
-     })
+       await cashUpdateAndReload([item.id],!item.paid)
+       btn.disabled=false
+     },{title:'回収状況の確認',ok:'保存',danger:false})
      div.append(text,btn)
-     ;(m.paid?paid:area).append(div)
+     area.append(div)
    }
-   if(paid.children.length>1)area.append(paid)
+   const unpaid=group.claims.filter(c=>!c.paid).map(c=>c.id)
+   const paid=group.claims.filter(c=>c.paid).map(c=>c.id)
+   const batch=document.createElement('div')
+   batch.className='stock-actions'
+   if(unpaid.length>1){const b=document.createElement('button');b.textContent='この日の '+group.unpaid.toLocaleString('ja-JP')+'円をまとめて回収済みにする';b.onclick=()=>showConfirm(group.date+'　'+name+'　まとめて回収済みにしますか？',()=>cashUpdateAndReload(unpaid,true),{title:'回収状況の確認',ok:'回収済にする',danger:false});batch.append(b)}
+   if(paid.length>1){const b=document.createElement('button');b.textContent='この日の回収をまとめて未回収に戻す';b.onclick=()=>showConfirm(group.date+'　'+name+'　まとめて未回収に戻しますか？',()=>cashUpdateAndReload(paid,false),{title:'回収状況の確認',ok:'未回収に戻す',danger:false});batch.append(b)}
+   if(batch.children.length)area.append(batch)
  }
 }
 function showRealRate(){

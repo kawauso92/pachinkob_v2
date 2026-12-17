@@ -168,8 +168,8 @@ assert.ok(html.includes('id="theme-seg"') && html.includes('id="font-seg"') && h
 assert.ok(html.includes('>1</button>') && html.includes('>2</button>'), '見た目のボタンは数字だけ');
 assert.ok(html.includes('>Titillium</button>') && html.includes('>Michroma</button>'));
 // 下部ナビは線のアイコン（絵文字なし）
-assert.equal((html.match(/class="nav-btn/g) || []).length, 6);
-assert.equal((html.match(/<svg class="icon"/g) || []).length, 6, 'ナビは線のアイコン6つ');
+assert.equal((html.match(/class="nav-btn/g) || []).length, 5);
+assert.equal((html.match(/class="nav-btn[^>]+><svg class="icon"/g) || []).length, 5, 'ナビは線のアイコン5つ');
 assert.ok(!/\p{Extended_Pictographic}/u.test(html), '絵文字を使わない');
 // 英大文字のラベルを消す
 const htmlBody = html.slice(0, html.indexOf('<script>'));

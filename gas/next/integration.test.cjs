@@ -135,10 +135,46 @@ assert.equal(balance(),6180)
 assert.equal(send({...txn,action:'addStockEntry',type:'換金',amount:10500}).success,true)
 assert.equal(balance(),3240)
 const shopData=[['店名','換金率',''],['大阪A',28,'']]
-const shopSheet={getLastRow:()=>shopData.length,getRange:(row,col,n,w)=>({getValues:()=>shopData.slice(row-1,row+n-1).map(r=>r.slice(col-1,col+w-1)),setValues:x=>shopData.splice(0,shopData.length,...x)})}
+let feeFormat='General'
+const shopSheet={getLastRow:()=>shopData.length,getRange:(row,col,n,w)=>({getNumberFormats:()=>Array.from({length:n},()=>['','',feeFormat]),getValues:()=>shopData.slice(row-1,row+n-1).map(r=>r.slice(col-1,col+w-1)),setValues:x=>shopData.splice(0,shopData.length,...x)})}
 assert.equal(context.cashShopRows(shopSheet)[0].feePct,0)
 context.cashSaveShops(shopSheet,[{name:'大阪A',kokan:28,feePct:2}])
 assert.equal(context.cashShopRows(shopSheet)[0].feePct,2)
 context.cashSaveShops(shopSheet,[{name:'大阪A',kokan:28}])
 assert.equal(context.cashShopRows(shopSheet)[0].feePct,2)
 console.log('PASS: 3回換金・再送・回収・稼働送信・500円単位・手数料設定と旧版の互換性')
+// 既存の未設定店が別店舗の手数料変更を妨げないこと。
+for(const missing of [0,'','0']){
+  shopData.splice(2,1,['未設定',missing,''])
+  const shops=[{name:'大阪A',kokan:28,feePct:2},{name:'未設定',kokan:missing,feePct:0}]
+  context.cashSaveShops(shopSheet,shops)
+  assert.equal(shopData[1][2],2)
+  assert.equal(shopData[2][1],missing)
+  for(const change of [{name:'新規'},{feePct:2},{kokan:-1},{kokan:'abc'}]){
+    assert.throws(()=>context.cashSaveShops(shopSheet,[shops[0],{...shops[1],...change}]),/未設定|新規/)
+  }
+  assert.throws(()=>context.cashSaveShops(shopSheet,[{...shops[0],kokan:0}]),/大阪A/)
+}
+console.log('PASS: 未設定店の保持・不正な新規登録と変更の拒否')
+// 途中換金は通常の台帳操作から取り消せない。IDの前後に空白がある場合も同様。
+const saved=JSON.stringify(values)
+assert.equal(send({action:'voidStockEntry',id:' '+ids[0]+' '}).success,false)
+assert.equal(JSON.stringify(values),saved)
+// 通信切断後に店設定が変わっても、同一受付番号の再送は既存の結果を返す。
+vm.runInContext("getMasters = () => ({shops:[{name:'A',kokan:30,feePct:0}]})",context)
+assert.equal(send(input).duplicate,true)
+assert.equal(send({...input,submitId:uid()}).success,false)
+assert.equal(send({...txn,action:'cashAdd',id:ids[1]}).success,true)
+assert.equal(send({...txn,action:'cashAdd',id:uid()}).success,false)
+assert.equal(JSON.stringify(values),saved)
+console.log('PASS: 通常取消の防止・店舗条件変更後の再送と新規の区別')
+// シートで2%と入力したセルの内部値、文字列、アプリ保存値の互換性。
+for(const fee of [0.02,'2%',2]){
+  shopData[1][2]=fee
+  assert.equal(context.cashShopRows(shopSheet)[0].feePct,2)
+}
+feeFormat='0%'
+context.cashSaveShops(shopSheet,context.cashShopRows(shopSheet))
+assert.equal(shopData[1][2],0.02)
+assert.equal(context.cashShopRows(shopSheet)[0].feePct,2)
+console.log('PASS: 手数料のパーセント書式での保存と再読込')

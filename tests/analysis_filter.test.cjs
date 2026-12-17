@@ -17,15 +17,15 @@ vm.runInContext(script, context);
 const call = expression => vm.runInContext(expression, context);
 const plain = value => JSON.parse(JSON.stringify(value));
 
-// --- HTML上のUI要素（下のタブ6つ・分析の絞り込み） ---
-assert.equal((html.match(/class="nav-btn/g) || []).length, 6, '下のタブは6つ');
+// --- HTML上のUI要素（下のタブ5つ・分析の絞り込み） ---
+assert.equal((html.match(/class="nav-btn/g) || []).length, 5, '下のタブは5つ');
 assert.ok(!html.includes('id="nav-master"'), 'マスタのタブは消えている');
 assert.ok(!html.includes('id="tab-master"'), 'マスタのタブ内容は消えている（報酬・設定へ移動）');
-for (const [id, label] of [['nav-home','ホーム'],['nav-analysis','分析'],['nav-records','記録'],['nav-stock','貯玉'],['nav-events','イベント'],['nav-hoshu','報酬・設定']]) {
+for (const [id, label] of [['nav-home','ホーム'],['nav-records','記録'],['nav-stock','貯玉'],['nav-events','イベント'],['nav-settle','精算']]) {
   assert.ok(html.includes(`id="${id}"`), `${id} がある`);
   assert.ok(html.includes(`<div>${label}</div>`), `ラベル「${label}」がある`);
 }
-for (const id of ['an-filter-month', 'an-filter-kishu', 'an-filter-uchi', 'an-filter-summary']) {
+for (const id of ['records-mode-analysis', 'an-filter-month', 'an-filter-kishu', 'an-filter-uchi', 'an-filter-summary']) {
   assert.ok(html.includes(`id="${id}"`), `${id} がある`);
 }
 assert.ok(!html.includes("setRankPeriod("), '総合タブの期間ボタンは月の絞り込みに統合して消してある');

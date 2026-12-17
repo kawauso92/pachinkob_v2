@@ -126,7 +126,16 @@ function cashAvailable(rows, shop, card, excludeId) {
 
 function cashAdd(data) {
   const id = cashId(data.id);
-  const config = cashShopConfig((getMasters() || {}).shops, data);
+  const sheet = stockSheet();
+  const rows = stockReadRows(sheet);
+  const existing = rows.find(row => row.id === id);
+  // 再送だけは登録時の条件で照合し、店設定変更後も同じ受付結果を返す。
+  const memoBefore = existing && cashDedicatedMemo(existing);
+  if (existing && existing.status !== '有効') throw new Error('取消済みのIDは再利用できません');
+  if (existing && !memoBefore) throw new Error('同じIDの別の台帳行が既に存在します');
+  const config = cashShopConfig(existing
+    ? [{name:existing.shop, kokan:memoBefore.kokan, feePct:memoBefore.feePct}]
+    : (getMasters() || {}).shops, data);
   const card = stockText(data.card, 'カード', 80);
   const date = cashDate(data.date);
   const amounts = cashAmounts(data.base, data.extra, config.feePct);
@@ -135,14 +144,8 @@ function cashAdd(data) {
   if (uchi === '自分' || uchi === 'ノリうち') throw new Error('代打ちを選択してください');
   if (amounts.total - fee < amounts.base) throw new Error('手取りが遊技資金に不足しています');
   const deduct = cashBalls(amounts.total, config.kokan);
-  const sheet = stockSheet();
-  const rows = stockReadRows(sheet);
-  const existing = rows.find(row => row.id === id);
   if (existing) {
-    // 同じIDの再送は内容一致時だけ成功扱いにし、二重登録しない。
-    if (existing.status !== '有効') throw new Error('取消済みのIDは再利用できません');
-    const memo = cashDedicatedMemo(existing);
-    if (!memo) throw new Error('同じIDの別の台帳行が既に存在します');
+    const memo = memoBefore;
     const same = existing.shop === config.shop && existing.card === card && existing.date === date &&
       existing.amount === amounts.total && existing.balls === -deduct && memo.uchi === uchi &&
       memo.base === amounts.base && memo.extra === amounts.extra &&
@@ -238,30 +241,49 @@ function cashHandle(data) {
   throw new Error('不明なアクション');
 }
 
+// シートのパーセント入力とアプリの整数表記を同じ単位で渡す。
+function cashShopFee(value) {
+  if (value === 0.02 || value === '2%') return 2;
+  if (value === '0%') return 0;
+  return Number(value || 0);
+}
+
 // 専用の列であることを確認してから店名、額面、手数料を一括保存する。
 function cashShopRows(sheet) {
   const rows=sheet.getRange(1,1,Math.max(1,sheet.getLastRow()),3).getValues();
   const own=rows[0][2]==='換金手数料(%)';
   if (!own && rows.some(row=>row[2]!=='')) throw new Error('店マスタのC列が使用中です。上書きせず中止しました');
-  return rows.slice(1).filter(r=>r[0]).map(r=>({name:r[0],kokan:r[1],feePct:Number(r[2]||0)}));
+  return rows.slice(1).filter(r=>r[0]).map(r=>({name:r[0],kokan:r[1],feePct:cashShopFee(r[2])}));
 }
 
 function cashSaveShops(sheet,arr) {
   const before=cashShopRows(sheet);
-  const old=new Map(before.map(item=>[item.name,item.feePct]));
+  const old=new Map(before.map(item=>[item.name,item]));
   const names=new Set();
   const rows=arr.map(s=>{
     const name=stockText(s.name,'店名',120);
-    const rate=Number(s.kokan),pct=Number(s.feePct??old.get(name)??0);
+    const rate=Number(s.kokan),pct=Number(s.feePct??old.get(name)?.feePct??0);
     if(names.has(name)||/^[=+@-]/.test(name))throw new Error('店名が重複または不正です');
     names.add(name);
-    if(![0,2].includes(pct)||!Number.isFinite(rate)||rate<=0)throw new Error('交換率か手数料が不正です');
+    // 既存の未設定店だけ元の空欄・0を保持する。新規や手数料変更には正の交換率が必要。
+    const prev=old.get(name);
+    if(![0,2].includes(pct))throw new Error(name+'の手数料が不正です');
+    if(prev && ['',0,'0'].includes(prev.kokan) && s.kokan===prev.kokan && pct===prev.feePct){
+      return [name,prev.kokan,pct];
+    }
+    if(!Number.isFinite(rate)||rate<=0)throw new Error(name+'の交換率を確認してください');
     return [name,rate,pct];
   });
   const header=sheet.getRange(1,1,1,2).getValues()[0];
   rows.unshift([header[0],header[1],'換金手数料(%)']);
   while(rows.length<sheet.getLastRow())rows.push(['','','']);
-  sheet.getRange(1,1,rows.length,3).setValues(rows);
+  // パーセント書式のセルに整数2を書くと200%と表示される。
+  const range=sheet.getRange(1,1,rows.length,3);
+  const formats=range.getNumberFormats();
+  rows.forEach((row,i)=>{
+    if(i && row[2]===2 && formats[i][2].includes('%'))row[2]=0.02;
+  });
+  range.setValues(rows);
 }
 
 // 新版の稼働送信だけ、Y列の受付番号を照合する。照合と追記は同じロック内。
