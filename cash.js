@@ -96,7 +96,6 @@ function showRealRate(){
  document.getElementById('shop-effective').textContent=Number(shop.value)>0?'実質 '+(Number(shop.value)/(1-Number(fee.value)/100)).toFixed(3)+'玉 ／ 100円':''
 }
 async function persistShopList(shops){
- try{
    const result=await stockApi(GAS_URL+'?action=masters')
    if(result.cashVersion!==1&&shops.some(s=>Number(s.feePct)))throw Error('換金手数料に対応したサーバーに更新してください')
    if(JSON.stringify(result.shops.map(shopKey))!==JSON.stringify(MASTERS.shops.map(shopKey)))throw Error('他の変更があります。更新後にやり直してください')
@@ -105,6 +104,5 @@ async function persistShopList(shops){
    saveCache({...MASTERS,records:ALL_RECORDS})
    stockUpdateShops()
    return true
- }catch(error){alert('店マスタの保存結果を確認してください。'+error.message);return false}
 }
 function shopKey(s){return [s.name,Number(s.kokan),Number(s.feePct||0)]}

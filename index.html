@@ -543,9 +543,15 @@ dialog.modal-overlay::backdrop{background:rgba(1,6,21,.65);}
 .maker-filter-row::-webkit-scrollbar{display:none;}
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
+#write-status{margin:0;position:fixed;inset:calc(12px + env(safe-area-inset-top)) auto auto 50%;transform:translateX(-50%);z-index:9999;width:max-content;max-width:90%;padding:10px 16px;border:1px solid currentColor;border-radius:10px;background:#09152c;color:#ffe1a0;pointer-events:none;font-size:14px;overflow-wrap:anywhere;text-align:center}
+#write-status:empty{display:none}
+#write-status.done{color:var(--plus)}
+#write-status.failed{color:var(--minus)}
+.set-btn-save:disabled{opacity:.65}
 </style>
 </head>
 <body>
+<div id="write-status" role="status" aria-live="polite"></div>
 <div class="app">
   <div class="header">
     <div class="header-left">
@@ -850,14 +856,14 @@ dialog.modal-overlay::backdrop{background:rgba(1,6,21,.65);}
               </div>
             </div>
             <div style="display:flex;gap:8px;">
-              <button class="set-btn-save" onclick="saveShop()">保存</button>
+              <button class="set-btn-save" id="shop-save" onclick="saveShop()">保存</button>
               <button class="set-btn-cancel" onclick="cancelSetEdit('shop')">キャンセル</button>
             </div>
           </div>
           <div class="an-card" id="set-shop-list"></div>
         </div>
         <div class="an-section" id="set-kishu">
-          <div class="an-card" id="set-kishu-form">
+          <div class="an-card" id="set-kishu-form" oninput="document.getElementById('kishu-save-status').textContent=''">
             <div class="an-card-title" id="set-kishu-form-title">新規追加</div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
               <div>
@@ -894,9 +900,10 @@ dialog.modal-overlay::backdrop{background:rgba(1,6,21,.65);}
             <div class="an-card-title" style="margin-bottom:6px;">ラウンド別出玉</div>
             <div id="kishu-rounds-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px;"></div>
             <div style="display:flex;gap:8px;">
-              <button class="set-btn-save" onclick="saveKishu()">保存</button>
+              <button class="set-btn-save" id="kishu-save" onclick="saveKishu()">保存</button>
               <button class="set-btn-cancel" onclick="cancelSetEdit('kishu')">キャンセル</button>
             </div>
+            <div id="kishu-save-status" role="status" style="font-size:14px;overflow-wrap:anywhere"></div>
           </div>
           <div id="set-kishu-maker-filter" style="margin-bottom:6px;"></div>
           <div class="an-card" id="set-kishu-list"></div>
@@ -918,7 +925,7 @@ dialog.modal-overlay::backdrop{background:rgba(1,6,21,.65);}
               </div>
             </div>
             <div style="display:flex;gap:8px;">
-              <button class="set-btn-save" onclick="saveUchi()">保存</button>
+              <button class="set-btn-save" id="uchi-save" onclick="saveUchi()">保存</button>
               <button class="set-btn-cancel" onclick="cancelSetEdit('uchi')">キャンセル</button>
             </div>
           </div>
@@ -983,7 +990,7 @@ dialog.modal-overlay::backdrop{background:rgba(1,6,21,.65);}
     </div>
     <div class="event-modal-actions">
       <button class="set-btn-cancel" onclick="closeEventModal()">キャンセル</button>
-      <button class="set-btn-save" onclick="saveManualEvent()">保存</button>
+      <button class="set-btn-save" id="event-save" onclick="saveManualEvent()">保存</button>
     </div>
   </div>
 </div>
@@ -1883,11 +1890,12 @@ function closeDetail(e) {
 document.getElementById('delete-btn').onclick = () => {
   if (!currentRecord) return;
   showConfirm(`${currentRecord.date}　${currentRecord.kishu}\n収支：${fmtYen(currentRecord.kosshi)}\n\nこの記録を削除しますか？`, async () => {
-    try {
-      await gasFetch(GAS_URL, {method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'delete',row:currentRecord.row})});
-    } catch(e) {}
+    const row = currentRecord.row;
+    if (!await runWrite('detailOverlay','delete-btn','記録を削除しました',
+        () => postChange({action:'delete',row}), '削除中…')) return;
     document.getElementById('detailOverlay').classList.remove('show');
-    ALL_RECORDS = ALL_RECORDS.filter(r => r.row !== currentRecord.row);
+    ALL_RECORDS = ALL_RECORDS.filter(r => r.row !== row);
+    for (const r of ALL_RECORDS) if (Number(r.row) > Number(row)) r.row--;
     currentRecord = null;
     // キャッシュ更新
     saveCache({shops: MASTERS.shops, kishus: MASTERS.kishus, uchis: MASTERS.uchis, records: ALL_RECORDS});
@@ -2602,6 +2610,53 @@ function openEventModal() {
 function closeEventModal() {
   document.getElementById('eventModal').classList.remove('show');
 }
+// 保存操作は通信の完了まで同じ対象からの再実行を受け付けない。
+const pendingWrites = new Set();
+let writeNoticeId = 0;
+function writeNotice(text, state = '') {
+  const notice = document.getElementById('write-status');
+  const id = ++writeNoticeId;
+  notice.textContent = text;
+  notice.className = state;
+  // ダイアログの上でも記録中・結果を読めるようにする。
+  if (notice.showPopover) {
+    try {
+      notice.popover = 'manual';
+      if (!notice.matches(':popover-open')) notice.showPopover();
+    } catch { notice.removeAttribute('popover'); }
+  }
+  if (state) setTimeout(() => {
+    if (writeNoticeId !== id) return;
+    notice.textContent = '';
+    if (notice.popover) notice.hidePopover();
+  }, state === 'failed' ? 6500 : 2800);
+}
+async function runWrite(area, buttonId, success, task, progress = '保存中…') {
+  if (pendingWrites.has(area)) return false;
+  const section = document.getElementById(area);
+  const button = buttonId && document.getElementById(buttonId);
+  const label = button && button.textContent;
+  pendingWrites.add(area);
+  if (section) section.inert = true;
+  if (button) { button.disabled = true; button.textContent = progress; }
+  try {
+    writeNotice(progress);
+    if (await task() === false) throw new Error('結果を確認できません');
+    writeNotice(success, 'done');
+    return true;
+  } catch (e) {
+    writeNotice('結果を確認できません。再操作の前に更新して確認してください。' + (e.message || ''), 'failed');
+    return false;
+  } finally {
+    pendingWrites.delete(area);
+    if (section) section.inert = false;
+    if (button) { button.disabled = false; button.textContent = label; }
+  }
+}
+function postChange(data) {
+  return stockApi(GAS_URL, {method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain'},body:JSON.stringify(data)});
+}
+
 async function saveManualEvent() {
   const date = document.getElementById('event-modal-date').value;
   const store = document.getElementById('event-modal-store').value.trim();
@@ -2610,35 +2665,20 @@ async function saveManualEvent() {
     alert('日付・店名・イベント名を入力してください');
     return;
   }
-  try {
-    await gasFetch(GAS_URL, {
-      method: 'POST',
-      redirect: 'follow',
-      headers: { 'Content-Type': 'text/plain' },
-      body: JSON.stringify({ action: 'addManualEvent', date, store, event: eventName, source: 'manual' }),
-    });
-    selectedEventDate = date;
-    closeEventModal();
-    await loadEventData(true);
-  } catch (e) {
-    alert('手動イベントの保存に失敗しました');
-  }
+  if (!await runWrite('eventModal','event-save','イベントを登録しました',
+      () => postChange({ action:'addManualEvent', date, store, event:eventName, source:'manual' }))) return;
+  selectedEventDate = date;
+  closeEventModal();
+  await loadEventData(true);
 }
 async function deleteManualEvent(date, store, eventName) {
   const decodedDate = decodeURIComponent(date);
   const decodedStore = decodeURIComponent(store);
   const decodedEvent = decodeURIComponent(eventName);
   showConfirm(`${decodedDate}\n${decodedStore}\n${decodedEvent}\n\n削除しますか？`, async () => {
-    try {
-      await gasFetch(GAS_URL, {
-        method: 'POST',
-        redirect: 'follow',
-        headers: { 'Content-Type': 'text/plain' },
-        body: JSON.stringify({ action: 'deleteManualEvent', date: decodedDate, store: decodedStore, event: decodedEvent }),
-      });
+    if (await runWrite('tab-events',null,'イベントを削除しました',
+        () => postChange({action:'deleteManualEvent', date:decodedDate, store:decodedStore, event:decodedEvent}), '削除中…')) {
       await loadEventData(true);
-    } catch (e) {
-      alert('手動イベントの削除に失敗しました');
     }
   });
 }
@@ -3333,8 +3373,9 @@ function editShop(i) {
 
 function deleteShop(i) {
   showConfirm(`「${MASTERS.shops[i].name}」を削除しますか？`, async () => {
-    if(!await persistShopList(MASTERS.shops.filter((_,j)=>i!==j)))return;
-    renderShopList();
+    if (!await runWrite('set-shop',null,'店を削除しました',
+        () => persistShopList(MASTERS.shops.filter((_,j)=>i!==j)), '削除中…')) return;
+    newShop();
   });
 }
 
@@ -3346,7 +3387,8 @@ async function saveShop() {
   const shops=MASTERS.shops.slice();
   const feePct=Number(document.getElementById('shop-fee').value);
   shops[editingShopIdx??shops.length]={name,kokan,feePct};
-  if(!await persistShopList(shops))return;
+  if (shops.some((s,i)=>i!==(editingShopIdx??shops.length-1) && s.name===name)) return alert('同名の店が登録済みです');
+  if (!await runWrite('set-shop','shop-save', '「'+name+'」を保存しました', () => persistShopList(shops))) return;
   editingShopIdx = null;
   document.getElementById('shop-name').value  = '';
   document.getElementById('shop-kokan').value = ''; document.getElementById('shop-fee').value='0';showRealRate();
@@ -3363,6 +3405,7 @@ function cancelSetEdit(type) {
 
 // ---------- 機種 ----------
 function buildRoundsGrid() {
+  if (document.getElementById('r-balls-0')) return;
   const el = document.getElementById('kishu-rounds-grid');
   if (!el) return;
   el.innerHTML = Array.from({length:10},(_,i) => `
@@ -3432,6 +3475,7 @@ function renderKishuSpeed(k) {
 }
 
 function clearKishuForm() {
+  document.getElementById('kishu-save-status').textContent = '';
   renderKishuSpeed(null);
   ['kishu-name','kishu-heikin','kishu-total','kishu-total1r','kishu-jikan','kishu-hatsua','kishu-heiren'].forEach(id => {
     document.getElementById(id).value = '';
@@ -3453,6 +3497,7 @@ function newKishu() {
 }
 
 function editKishu(i) {
+  document.getElementById('kishu-save-status').textContent = '';
   editingKishuIdx = i;
   const k = MASTERS.kishus[i];
   document.getElementById('set-kishu-form-title').textContent = '編集：' + k.name;
@@ -3478,13 +3523,16 @@ function editKishu(i) {
 
 function deleteKishu(i) {
   showConfirm(`「${MASTERS.kishus[i].name}」を削除しますか？`, async () => {
-    MASTERS.kishus.splice(i,1);
-    await saveMaster('kishus', MASTERS.kishus);
-    renderKishuList();
+    if (!await runWrite('set-kishu',null,'機種を削除しました',
+        () => saveMaster('kishus',MASTERS.kishus.filter((_,j)=>j!==i)), '削除中…')) return;
+    newKishu();
   });
 }
 
 async function saveKishu() {
+  const button = document.getElementById('kishu-save');
+  const status = document.getElementById('kishu-save-status');
+  if (button.disabled) return;
   const rawName = document.getElementById('kishu-name').value.trim();
   const name = isTrialKishuName(rawName) ? TRIAL_KISHU_NAME : rawName;
   if (!name) { alert('機種名を入力してください'); return; }
@@ -3506,15 +3554,24 @@ async function saveKishu() {
     heiren:  parseFloat(document.getElementById('kishu-heiren').value)||0,
     rounds,
   };
-  if (editingKishuIdx !== null) {
-    MASTERS.kishus[editingKishuIdx] = obj; // 編集時は上書き
-  } else {
-    MASTERS.kishus.unshift(obj); // 新規追加は先頭に
+  status.style.color = 'var(--minus)';
+  const next = MASTERS.kishus.slice();
+  if (next.some((k,i) => i !== editingKishuIdx && String(k.name).trim() === name)) {
+    status.textContent = '同じ機種名が登録済みです。一覧の「編集」から変更してください。';
+    return;
   }
-  await saveMaster('kishus', MASTERS.kishus);
+  if (editingKishuIdx === null) next.unshift(obj);
+  else next[editingKishuIdx] = obj;
+  status.textContent = '';
+  if (!await runWrite('set-kishu','kishu-save','「'+name+'」を保存しました', () => saveMaster('kishus',next))) {
+    status.textContent = '保存を確認できません。入力は残しています。更新して一覧を確認してください。';
+    return;
+  }
   editingKishuIdx = null;
   document.getElementById('set-kishu-form-title').textContent = '新規追加';
   clearKishuForm();
+  status.style.color = 'var(--plus)';
+  status.textContent = '「' + name + '」を保存しました';
   renderKishuList();
 }
 
@@ -3554,9 +3611,9 @@ function editUchi(i) {
 
 function deleteUchi(i) {
   showConfirm(`「${MASTERS.uchis[i].name}」を削除しますか？`, async () => {
-    MASTERS.uchis.splice(i,1);
-    await saveMaster('uchis', MASTERS.uchis);
-    renderUchiList();
+    if (!await runWrite('set-uchi',null,'打ち手を削除しました',
+        () => saveMaster('uchis',MASTERS.uchis.filter((_,j)=>j!==i)), '削除中…')) return;
+    newUchi();
   });
 }
 
@@ -3565,24 +3622,21 @@ async function saveUchi() {
   const type = document.getElementById('uchi-type').value;
   if (!name) { alert('名前を入力してください'); return; }
 
-  // 名前変更の場合、稼働記録も連動更新
-  if (editingUchiIdx !== null) {
-    const oldName = MASTERS.uchis[editingUchiIdx].name;
-    if (oldName !== name) {
-      // ALL_RECORDSのメモリ更新
+  const next = MASTERS.uchis.slice();
+  if (next.some((u,i)=>i!==editingUchiIdx && u.name===name)) return alert('同名の打ち手が登録済みです');
+  const oldName = next[editingUchiIdx]?.name;
+  next[editingUchiIdx ?? next.length] = {name, type};
+  if (!await runWrite('set-uchi','uchi-save','「'+name+'」を保存しました',async () => {
+    if (oldName && oldName !== name) {
+      await postChange({action:'renameUchi',oldName,newName:name});
       ALL_RECORDS.forEach(r => { if (r.uchi === oldName) r.uchi = name; });
-      // GASの稼働記録も更新
-      await gasFetch(GAS_URL, {
-        method:'POST', redirect:'follow',
-        headers:{'Content-Type':'text/plain'},
-        body: JSON.stringify({action:'renameUchi', oldName, newName: name})
-      }).catch(()=>{});
     }
-    MASTERS.uchis[editingUchiIdx] = {name, type};
-  } else {
-    MASTERS.uchis.push({name, type});
-  }
-  await saveMaster('uchis', MASTERS.uchis);
+    try { await saveMaster('uchis', next); }
+    catch (error) {
+      if (oldName && oldName !== name) throw Error('記録の改名は完了。打ち手一覧は要確認。' + error.message);
+      throw error;
+    }
+  })) return;
   editingUchiIdx = null;
   document.getElementById('set-uchi-form-title').textContent = '新規追加';
   document.getElementById('uchi-name').value = '';
@@ -3605,7 +3659,7 @@ function renderEventNoteList() {
       <div class="event-note-name">${escapeHtml(eventName)}</div>
       <div class="event-note-controls">
         <input class="set-input event-note-input" id="event-note-input-${index}" type="text" value="${escapeHtml(getEventNote(eventName))}" placeholder="説明テキスト">
-        <button class="set-btn-save event-note-save" onclick="saveEventNoteByIndex(${index})">保存</button>
+        <button id="note-save-${index}" class="set-btn-save event-note-save" onclick="saveEventNoteByIndex(${index})">保存</button>
       </div>
     </div>
   `).join('');
@@ -3618,37 +3672,18 @@ async function saveEventNoteByIndex(index) {
   if (!eventName || !input) return;
 
   const note = input.value.trim();
-  try {
-    await gasFetch(GAS_URL, {
-      method:'POST',
-      redirect:'follow',
-      headers:{'Content-Type':'text/plain'},
-      body: JSON.stringify({action:'saveEventNote', event_name: eventName, note})
-    });
-    EVENT_NOTES[eventName] = note;
-    tabDirty.events = true;
-    if (currentTab === 'events') {
-      renderEventsTab();
-      tabDirty.events = false;
-    }
-    renderEventNoteList();
-  } catch(e) {
-    alert('イベントメモの保存に失敗しました');
-  }
+  if (!await runWrite('set-event-note','note-save-'+index,'イベント説明を保存しました',
+      () => postChange({action:'saveEventNote',event_name:eventName,note}))) return;
+  EVENT_NOTES[eventName] = note;
+  tabDirty.events = true;
+  if (currentTab === 'events') { renderEventsTab(); tabDirty.events = false; }
 }
 
 async function saveMaster(key, data) {
-  try {
-    await gasFetch(GAS_URL, {
-      method:'POST', redirect:'follow',
-      headers:{'Content-Type':'text/plain'},
-      body: JSON.stringify({action:'saveMaster', key, data})
-    });
-    // キャッシュ更新
-    saveCache({shops: MASTERS.shops, kishus: MASTERS.kishus, uchis: MASTERS.uchis, records: ALL_RECORDS});
-    // 報酬・設定タブを即再描画（他タブはダーティのまま）
-    tabDirty.hoshu = false;
-  } catch(e) {}
+  await postChange({action:'saveMaster', key, data});
+  MASTERS[key] = data;
+  saveCache({...MASTERS, records:ALL_RECORDS});
+  tabDirty.hoshu = false;
 }
 
 // =============================================
@@ -4191,6 +4226,7 @@ async function refreshHoshuStatus(force) {
   }
 }
 async function doHoshuConfirm() {
+  if (document.getElementById('hoshu-confirm-btn').disabled) return;
   const targetDate = prompt('再確定する過去日（YYYY-MM-DD）');
   if (!targetDate) return;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(targetDate)) { alert('日付の形式を確認してください'); return; }
@@ -4620,8 +4656,6 @@ function updateRedeemPreview() {
 async function submitRedeem() {
   if (!stockRedeem) return;
   const input = document.getElementById('redeem-amount');
-  const calc = document.getElementById('redeem-calc');
-  const submit = document.getElementById('redeem-submit');
   if (!input) return;
   const raw = input.value === '' ? NaN : Number(input.value);
   const chk = stockRedeemCheck(raw, stockRedeem.rate, stockRedeem.feePct, stockRedeem.balance);
@@ -4629,25 +4663,30 @@ async function submitRedeem() {
   if (!cashServerReady && chk.amount % 1000) { alert('500円単位の換金はGAS更新後に使えます'); return; }
   const target = Object.assign({}, stockRedeem);
   const message = `換金を記録しますか？\n\n${target.shop}　${target.card}カード\n額面：${plainYen(chk.amount)}\n手数料：${plainYen(chk.fee)}\n手取り：${plainYen(chk.net)}\n交換玉数：${chk.balls.toLocaleString('ja-JP')} 玉\n換金後の残高：${chk.after.toLocaleString('ja-JP')} 玉`;
-  closeSheet();
   showConfirm(message, async () => {
-    if (submit) { submit.disabled = true; submit.textContent = '記録中…'; }
-    try {
-      const request = stockBuildRequest({ date: todayStr(), shop: target.shop, card: target.card, type: '換金', amount: chk.amount, memo: '' });
-      await stockApi(GAS_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(request) });
-      stockRedeem = null;
-      await stockLoad(true);
+    const saved = await runWrite('tab-stock','redeem-submit','換金を記録しました',async () => {
+      const sheet = document.getElementById('appSheet');
+      sheet.inert = true;
+      try {
+        const request = stockBuildRequest({ date: todayStr(), shop: target.shop, card: target.card, type: '換金', amount: chk.amount, memo: '' });
+        await postChange(request);
+        stockRedeem = null;
+      } finally {
+        try { await stockLoad(true); }
+        finally { sheet.inert = false; }
+        // 結果不明のときは同じ残高で再登録せず、台帳で確認する。
+        if (stockRedeem) {
+          stockRedeem = null;
+          closeSheet();
+        }
+      }
+    },'記録中…');
+    if (saved) {
       openSheet(`<div class="sheethead"><h2>換金を記録しました</h2><button class="close" aria-label="閉じる" onclick="closeSheet()">×</button></div>
         <div class="desc">${escapeHtml(target.shop)} ／ ${escapeHtml(target.card)}</div>
         <div class="line"><span>手取り</span><b class="pos">${plainYen(chk.net)}</b></div>
         <div class="line key"><span>換金後の残高</span><b>${chk.after.toLocaleString('ja-JP')} 玉</b></div>
         <button class="cta" type="button" onclick="closeSheet()" style="margin-top:12px;">一覧に戻る</button>`);
-    } catch (error) {
-      if (calc) calc.innerHTML = `<p class="neg" style="padding:8px 0;font-size:13px;">${escapeHtml('記録できません: ' + error.message)}</p>`;
-      if (submit) { submit.disabled = false; submit.textContent = plainYen(chk.amount) + 'の換金を記録'; }
-      alert('換金の記録結果を確認できません。台帳を更新してから確認してください。\n' + error.message);
-      await stockLoad(true);
-      renderSettle();
     }
   }, { title: '換金の確認', ok: '換金を記録' });
 }
@@ -4763,6 +4802,7 @@ function stockFormInput() {
 }
 
 async function stockSubmit() {
+  if (pendingWrites.has('tab-stock')) return;
   const error = document.getElementById('stock-error');
   if (error) error.textContent = '';
   const input = stockFormInput();
@@ -4787,24 +4827,20 @@ async function stockSubmit() {
     } else if (input.balls === '' || !Number.isSafeInteger(request.balls) || request.balls === 0) throw new Error('増減玉数は0以外の整数で入力してください');
   } catch (caught) { if (error) error.textContent = caught.message; return; }
   if (!window.confirm(`${request.type}を記録しますか？${detail ? '\n' + detail : ''}`)) return;
-  const button = document.getElementById('stock-save');
-  button.disabled = true;
-  try {
-    await stockApi(GAS_URL, {method:'POST', redirect:'follow', headers:{'Content-Type':'text/plain'}, body:JSON.stringify(request)});
-    stockResetForm();
+  if (await runWrite('tab-stock','stock-save','貯玉を記録しました',async () => {
+    await postChange(request);
     await stockLoad(true);
-  } catch (caught) { if (error) error.textContent = '結果を確認できません。台帳を更新してから確認してください: ' + caught.message; }
-  finally { button.disabled = false; }
+  },'記録中…')) stockResetForm();
 }
 
 async function stockVoid(index) {
+  if (pendingWrites.has('tab-stock')) return;
   const row = stockRows[index];
   if (!row || row.status !== '有効' || !window.confirm('この行を取り消しますか？ 移動は2行とも取り消します。')) return;
-  const error = document.getElementById('stock-error');
-  try {
-    await stockApi(GAS_URL, {method:'POST', redirect:'follow', headers:{'Content-Type':'text/plain'}, body:JSON.stringify({action:'voidStockEntry', id:row.id})});
+  await runWrite('tab-stock',null,'記録を取り消しました',async () => {
+    await postChange({action:'voidStockEntry', id:row.id});
     await stockLoad(true);
-  } catch (caught) { if (error) error.textContent = '結果を確認できません。台帳を更新してから確認してください: ' + caught.message; }
+  },'取消中…');
 }
 
 // =============================================
@@ -4979,13 +5015,10 @@ async function setRewardPaid(dateStr, uchi, amount, paid) {
     await loadPayStore();
     return;
   }
-  try {
-    await store.set({ date: dateStr, uchi, amount, paid });
-  } catch (error) {
-    alert('支払状態の保存結果を確認できません。' + ((error && error.message) || ''));
-  }
-  // 保存後も必ず一覧を取り直す（失敗すれば未確認に戻す）
-  await loadPayStore();
+  await runWrite('tab-settle',null,paid?'支払済みにしました':'未払いに戻しました',async () => {
+    try { await store.set({ date: dateStr, uchi, amount, paid }); }
+    finally { await loadPayStore(); }
+  });
 }
 
 function ensureSettleData() {
@@ -5152,13 +5185,12 @@ async function cashClaimRun(ids, paid) {
   if (!ids.length) return;
   cashClaimBusy = true;
   try {
-    await cashUpdateClaims(ids, paid);
-  } catch (error) {
-    alert('回収状態を確認してください。' + ((error && error.message) || ''));
+    await runWrite('appSheet',null,paid?'回収済みにしました':'未回収に戻しました',async () => {
+      try { await cashUpdateClaims(ids, paid); }
+      finally { await stockReload(); }
+    });
   } finally {
     cashClaimBusy = false;
-    // 成功・失敗に関わらず台帳を取り直す（失敗時も最新状態に戻す）
-    await stockReload();
     renderSettle();
     if (currentTab === 'home') renderHome();
     if (cashSheetContext) openSettleClaims(encodeURIComponent(cashSheetContext.date), encodeURIComponent(cashSheetContext.uchi));
