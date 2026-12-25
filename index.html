@@ -797,9 +797,7 @@ button.panel.event{width:100%;text-align:left;font:inherit;}
       </div>
       <div class="an-card" id="set-round-fix" hidden></div>
       <div class="an-card" id="set-doubt" hidden></div>
-      <div class="an-card" id="set-checked"><details class="an-more"><summary>確かめた値を貼る</summary>
-        <textarea class="set-input" id="checked-text" rows="4" aria-label="確かめた値" placeholder="チャットで受け取った文を貼る" oninput="renderCheckedValues()"></textarea>
-        <div id="checked-preview"></div></details></div>
+      <div class="an-card" id="set-checked" hidden></div>
       <div class="an-card" id="set-unused" hidden></div>
       <div class="an-card" id="set-kishu-list"></div>
       <div class="an-card" id="set-cand-list" hidden></div>
@@ -3377,9 +3375,9 @@ function candidateToKishu(c) {
     total1R: c.total1R, jikan: c.jikan, hatsua: c.hatsua, heiren: c.heiren, rounds: c.rounds.map(r => ({ ...r })) };
 }
 // 公表値から裏どりが済んだ登録値の照合コード（機種名と1Rトータル）。数字は載せない。値を変えると照合が外れ、また印が付く
-const CHECKED_KISHU = new Set(['de0124f', '8cc4d266', '4c95bdfd', '906f1a78', 'edeecb76', '4e53fdc2', 'a907621b']);
-// 裏どりしても、公表されていない割合が残る登録値。印を残す
-const UNSURE_KISHU = new Set(['f7842a7c']);
+const CHECKED_KISHU = new Set(['de0124f', '8cc4d266', '906f1a78', 'edeecb76', '4e53fdc2', 'a907621b']);
+// 裏どりしても、公表されていない条件が残る登録値。印を残す
+const UNSURE_KISHU = new Set(['f7842a7c', '4c95bdfd']);
 function kishuCheckCode(k) {
   let code = 0x811c9dc5;
   for (const ch of k.name + '|' + Number(k.total1R).toFixed(3)) code = Math.imul(code ^ ch.codePointAt(0), 0x01000193) >>> 0;
@@ -3387,7 +3385,7 @@ function kishuCheckCode(k) {
 }
 // 登録値がずれている可能性があれば理由、無ければ ''
 function kishuDoubt(k, candidates) {
-  if (k && UNSURE_KISHU.has(kishuCheckCode(k))) return '公表されていない割合を仮に置いた値';
+  if (k && UNSURE_KISHU.has(kishuCheckCode(k))) return '公表されていない条件を仮に置いた値';
   const c = k && candidates.find(x => x.name === k.name);
   if (!c || CHECKED_KISHU.has(kishuCheckCode(k))) return '';
   const pct = (c.border / (250 * Number(k.hatsua) / (Number(k.heikin) * Number(k.heiren))) - 1) * 100;
@@ -3472,8 +3470,7 @@ async function fixRoundMistakes() {
 }
 // 登録値がずれている可能性のある台と、その理由
 function renderKishuDoubts() {
-  const el = document.getElementById('set-doubt'), box = document.getElementById('set-checked');
-  if (box) box.hidden = kishuView !== 'reg';
+  const el = document.getElementById('set-doubt');
   if (!el) return;
   const list = kishuView === 'reg' && candidateState === 'done'
     ? (MASTERS.kishus || []).map(k => ({ name: k.name, why: kishuDoubt(k, CANDIDATES) })).filter(x => x.why) : [];
@@ -3481,13 +3478,13 @@ function renderKishuDoubts() {
   el.innerHTML = list.length ? `<details class="an-more"><summary>ずれ注意　${list.length}台</summary>
     ${list.map(x => `<div class="cand-text"><b>${escapeHtml(x.name)}</b><br>${escapeHtml(x.why)}</div>`).join('')}</details>` : '';
 }
-// 貼られた文から、登録値の直しを作る。1台でもおかしければ全体を止める
+// 受け取った文から、登録値の直しを作る。1台でもおかしければ全体を止める
 function parseCheckedValues(text, kishus) {
   const raw = String(text || '').trim();
   if (!raw) return { items: [], error: '' };
   let list;
   try { list = JSON.parse(raw.slice(raw.indexOf('['), raw.lastIndexOf(']') + 1)); }
-  catch (e) { return { items: [], error: '読み取れません。[ から ] までを全部貼ってください' }; }
+  catch (e) { return { items: [], error: 'リンクの中身を読み取れません。もう一度リンクを押してください' }; }
   const items = [], border = k => 250 * Number(k.hatsua) / (Number(k.heikin) * Number(k.heiren));
   for (const v of list) {
     const k = v && kishus.find(x => x.name === v.name), nums = v ? [v.hatsua, v.heiren, v.heikin, v.total1R] : [];
@@ -3501,21 +3498,46 @@ function parseCheckedValues(text, kishus) {
   }
   return { items, error: '' };
 }
+// 確かめた値は、公開ページに置かず、リンクの # の後ろで受け取る（# の後ろはサーバーへ送られない）
+let checkedText = '';
+function readCheckedLink(hash) {
+  const m = /^#fix=([\w-]+)$/.exec(hash || '');
+  if (!m) return '';
+  try { return new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))); }
+  catch (e) { return '読めないリンク'; }
+}
+async function openCheckedLink() {
+  const text = readCheckedLink(location.hash);
+  if (!text) return;
+  await loadMasters(); // 保存済みの古い一覧と比べないよう、先に読み直す
+  checkedText = text;
+  setKishuView('reg');
+  switchTab('master');
+  switchSetTab('kishu');
+  document.getElementById('set-checked').scrollIntoView({ block: 'center' });
+}
+function closeCheckedValues() {
+  checkedText = '';
+  history.replaceState(null, '', location.pathname + location.search);
+  renderCheckedValues();
+}
 function renderCheckedValues() {
-  const el = document.getElementById('checked-preview'), input = document.getElementById('checked-text');
-  if (!el || !input) return;
-  const { items, error } = parseCheckedValues(input.value, MASTERS.kishus || []), change = items.filter(x => !x.same);
-  el.innerHTML = error ? `<div class="cand-text" role="alert">${escapeHtml(error)}</div>` : items.length ? `
+  const el = document.getElementById('set-checked');
+  if (!el) return;
+  el.hidden = !checkedText || kishuView !== 'reg';
+  if (el.hidden) { el.innerHTML = ''; return; }
+  const { items, error } = parseCheckedValues(checkedText, MASTERS.kishus || []), change = items.filter(x => !x.same);
+  el.innerHTML = `<div class="an-card-title">確かめた値に直す</div>` + (error ? `<div class="cand-text" role="alert">${escapeHtml(error)}</div>` : `
     <div class="cand-text">ボーダー（等価）の変わり方</div>
-    ${items.map(x => `<div class="line"><span>${escapeHtml(x.name)}</span><b style="white-space:nowrap">${x.same ? '登録済み' : x.before.toFixed(1) + '→' + x.after.toFixed(1)}</b></div>`).join('')}
-    ${change.length ? `<button type="button" class="set-btn-save" onclick="saveCheckedValues()">${change.length}台の値を直す</button>` : ''}` : '';
+    ${items.map(x => `<div class="line"><span>${escapeHtml(x.name)}</span><b style="white-space:nowrap">${x.same ? '直っています' : x.before.toFixed(1) + '→' + x.after.toFixed(1)}</b></div>`).join('')}`)
+    + (change.length ? `<button type="button" class="set-btn-save" style="margin-top:10px" onclick="saveCheckedValues()">${change.length}台の値を直す</button>`
+      : `<button type="button" class="set-btn-cancel" style="margin-top:10px" onclick="closeCheckedValues()">閉じる</button>`);
 }
 async function saveCheckedValues() {
-  const input = document.getElementById('checked-text');
-  const targets = new Map(parseCheckedValues(input.value, MASTERS.kishus || []).items.filter(x => !x.same).map(x => [x.name, x.next]));
+  const targets = new Map(parseCheckedValues(checkedText, MASTERS.kishus || []).items.filter(x => !x.same).map(x => [x.name, x.next]));
   if (!targets.size) { renderCheckedValues(); return; }
   if (await runWrite('set-kishu', null, targets.size + '台の値を直しました',
-      () => saveMaster('kishus', MASTERS.kishus.map(k => targets.get(k.name) || k)), '保存中…')) input.value = '';
+      () => saveMaster('kishus', MASTERS.kishus.map(k => targets.get(k.name) || k)), '保存中…')) closeCheckedValues();
   renderKishuList();
 }
 // 1年使っていない台。大リストから足した台（正式名が同じ）と試し打ちは、まだ打っていないだけかもしれないので含めない
@@ -4015,6 +4037,8 @@ window.addEventListener('DOMContentLoaded', async () => {
 
   try { stockResetForm(); } catch (e) {}
   await loadInit();
+  openCheckedLink();
+  window.addEventListener('hashchange', openCheckedLink);
   loadEventData();
   loadPayStore();
   stockLoad();

@@ -21,7 +21,7 @@ assert.deepEqual(names(records, [{ name: '候補の台' }]), ['去年だけ', '�
 assert.deepEqual([names([], [{ name: '候補の台' }]), names(records, [])], [[], []], '記録か候補を読めていなければ何も出さない');
 
 // 確かめた値：貼った文を読み、1台でもおかしければ全部止める。ほかの項目は変えない
-const parse = new Function(html.slice(html.indexOf('function parseCheckedValues('), html.indexOf('function renderCheckedValues(')) + 'return parseCheckedValues;')();
+const parse = new Function(html.slice(html.indexOf('function parseCheckedValues('), html.indexOf('// 確かめた値は、公開ページに置かず')) + 'return parseCheckedValues;')();
 const base = [{ name: '台A', hatsua: 319.7, heiren: 2, heikin: 2300, total1R: 9.7, jikan: 220, maker: 'M' }];
 const good = { name: '台A', hatsua: 320, heiren: 2.5, heikin: 1900, total1R: 9.43 };
 const read = parse('```\n' + JSON.stringify([good]) + '\n```', base);
@@ -34,3 +34,10 @@ for (const [bad, message] of [['[{', /読み取れません/], [JSON.stringify([
   assert.deepEqual(r.items, []); assert.match(r.error, message);
 }
 console.log('PASS: ラウンド数の打ち間違い・1年使っていない台・確かめた値の貼り付け');
+// リンクで受け取る確かめた値
+const readLink = new Function(html.slice(html.indexOf('function readCheckedLink('), html.indexOf('async function openCheckedLink(')) + 'return readCheckedLink;')();
+const linkText = '[{"name":"eテスト台～改～"}]';
+assert.equal(readLink('#fix=' + Buffer.from(linkText).toString('base64url')), linkText);
+assert.equal(readLink('#fix='), '');
+assert.equal(readLink('#other'), '');
+assert.equal(readLink('#fix=A'), '読めないリンク');
