@@ -537,6 +537,8 @@ body.settings-open .bottom-nav{display:none;}
 .set-row-actions{display:flex;gap:6px;flex-shrink:0;}
 .set-row.selected{background:rgba(59,66,100,.35);border-radius:8px;padding:10px 8px;}
 .maker-filter-row{display:flex;gap:6px 4px;flex-wrap:wrap;margin-top:8px;}
+.maker-break{display:none}
+@media (min-width:360px){.maker-break{display:block;flex:0 0 100%;height:0}.maker-filter-row{row-gap:3px}}
 .maker-filter-row .chip{flex:1 1 auto;min-height:44px;padding:0 3px;font-size:12px;letter-spacing:0;text-align:center;}
 .master-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;}
 .master-tabs .an-tab{padding:0 4px;justify-content:center;min-width:0;min-height:44px;}
@@ -3316,13 +3318,21 @@ function kishuMakerOptions() {
   return [...KISHU_MAKER_LIST, ...extra, ...(present.has('') || kishuMakerFilter.has('') ? [''] : [])];
 }
 
+// メーカーのボタンの並び。長い名前5つを上段、短い名前6つを下段に分け、上下のすき間をそろえる
+const MAKER_ROWS = [['SANKYO', 'SANYO', 'SanseiR&D', 'DAIICHI', 'ニューギン'], ['京楽', '平和', 'サミー', '藤商事', '大都技研', 'その他']];
+function makerRows(makers) {
+  const lower = MAKER_ROWS[1].filter(m => makers.includes(m));
+  const rest = makers.filter(m => !MAKER_ROWS.flat().includes(m));
+  return [MAKER_ROWS[0].filter(m => makers.includes(m)), [...lower, ...rest]].filter(row => row.length);
+}
 function renderKishuMakerFilter() {
   const filterEl = document.getElementById('set-kishu-maker-filter');
   if (!filterEl) return;
-  filterEl.innerHTML = kishuMakerOptions().map(m => {
+  // 段の区切りは、幅360px未満では効かせず、入るだけ並べる
+  filterEl.innerHTML = makerRows(kishuMakerOptions()).map(row => row.map(m => {
     const selected = kishuMakerFilter.has(m);
     return `<button type="button" class="chip${selected ? ' active' : ''}" aria-pressed="${selected ? 'true' : 'false'}" onclick="toggleKishuMaker('${encodeActionArg(m)}')">${escapeHtml(makerLabel(m))}</button>`;
-  }).join('');
+  }).join('')).join('<i class="maker-break"></i>');
 }
 
 function filteredKishus() {
