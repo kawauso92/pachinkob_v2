@@ -19,4 +19,18 @@ const records = [{ kishu: '使用中', date: '2025-12-25' }, { kishu: '去年だ
 const names = (r, c) => unused(kishus, r, c, '2026-12-25').map(k => k.name);
 assert.deepEqual(names(records, [{ name: '候補の台' }]), ['去年だけ', '記録なし']);
 assert.deepEqual([names([], [{ name: '候補の台' }]), names(records, [])], [[], []], '記録か候補を読めていなければ何も出さない');
-console.log('PASS: ラウンド数の打ち間違いと、1年使っていない台の判定');
+
+// 確かめた値：貼った文を読み、1台でもおかしければ全部止める。ほかの項目は変えない
+const parse = new Function(html.slice(html.indexOf('function parseCheckedValues('), html.indexOf('function renderCheckedValues(')) + 'return parseCheckedValues;')();
+const base = [{ name: '台A', hatsua: 319.7, heiren: 2, heikin: 2300, total1R: 9.7, jikan: 220, maker: 'M' }];
+const good = { name: '台A', hatsua: 320, heiren: 2.5, heikin: 1900, total1R: 9.43 };
+const read = parse('```\n' + JSON.stringify([good]) + '\n```', base);
+assert.deepEqual(read.items[0].next, { ...base[0], ...good, total: 128 });
+assert.deepEqual([read.error, read.items[0].same, parse(JSON.stringify([{ ...base[0] }]), base).items[0].same], ['', false, true]);
+assert.deepEqual(parse('', base), { items: [], error: '' });
+for (const [bad, message] of [['[{', /読み取れません/], [JSON.stringify([{ ...good, name: '無い台' }]), /登録に無い/], [JSON.stringify([good, good]), /2回/],
+  [JSON.stringify([{ ...good, heikin: 19 }]), /数字/], [JSON.stringify([{ ...good, total1R: '9.4' }]), /数字/], ['[null]', /登録に無い/]]) {
+  const r = parse(bad, base);
+  assert.deepEqual(r.items, []); assert.match(r.error, message);
+}
+console.log('PASS: ラウンド数の打ち間違い・1年使っていない台・確かめた値の貼り付け');
