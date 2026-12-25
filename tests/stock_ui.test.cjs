@@ -9,10 +9,11 @@ const context = vm.createContext({window:{addEventListener(){}}, document:{addEv
 vm.runInContext(script, context);
 const call = expression => vm.runInContext(expression, context);
 
-assert.ok(html.includes('id="nav-stock"'));
-assert.ok(html.includes('id="tab-stock"'));
+assert.ok(!html.includes('id="nav-stock"'), '貯玉タブはない');
+assert.ok(html.includes('id="tab-stock"'), '貯玉の中身は精算タブの折りたたみ内にある');
+assert.ok(html.includes('id="stock-details"') && html.includes('>店・カード別、換金、貯玉の記録</summary>'), '貯玉の詳細は折りたたみ');
 // 下部ナビは appa と同じ線のアイコン（絵文字は使わない）
-assert.ok(/id="nav-stock"[^>]*><svg class="icon"[\s\S]*?<div>貯玉<\/div>/.test(html), '貯玉のタブは線のアイコンと日本語ラベル');
+assert.ok(/id="nav-settle"[^>]*><svg class="icon"[\s\S]*?<div>精算<\/div>/.test(html), '精算タブは線のアイコンと日本語ラベル');
 assert.ok(!/\p{Extended_Pictographic}/u.test(html), '絵文字を使わない');
 assert.equal(call('stockRedemptionPreview(3000, 28)'), 840);
 assert.equal(call('stockRedemptionPreview(1000, 27.78)'), 278);
@@ -32,7 +33,7 @@ for (const amount of [1000, 3000, 10000]) {
 context.input = {date:'2026-10-08', shop:'A', card:'自分', type:'手動', balls:'-250', memo:'補正'};
 assert.equal(call('stockBuildRequest(input).balls'), -250);
 assert.equal(call('stockBuildRequest(input).action'), 'addStockEntry');
-console.log('PASS: 貯玉タブ、換金プレビュー、送信内容');
+console.log('PASS: 精算タブ内の貯玉、換金プレビュー、送信内容');
 
 // 新規カード・移動先の候補は台帳が空でも打ち手設定から取得する。
 const elements = new Map();

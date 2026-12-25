@@ -19,9 +19,10 @@ const plain = value => JSON.parse(JSON.stringify(value));
 
 // --- HTML上のUI要素（下のタブ5つ・分析の絞り込み） ---
 assert.equal((html.match(/class="nav-btn/g) || []).length, 5, '下のタブは5つ');
-assert.ok(!html.includes('id="nav-master"'), 'マスタのタブは消えている');
-assert.ok(!html.includes('id="tab-master"'), 'マスタのタブ内容は消えている（報酬・設定へ移動）');
-for (const [id, label] of [['nav-home','ホーム'],['nav-records','記録'],['nav-stock','貯玉'],['nav-events','イベント'],['nav-settle','精算']]) {
+assert.ok(!html.includes('id="nav-stock"'), '貯玉タブはない');
+assert.ok(html.includes('id="nav-master"'), 'マスタのタブがある');
+assert.ok(html.includes('id="tab-master"'), 'マスタのタブ内容がある');
+for (const [id, label] of [['nav-home','ホーム'],['nav-records','記録'],['nav-settle','精算'],['nav-events','イベント'],['nav-master','マスタ']]) {
   assert.ok(html.includes(`id="${id}"`), `${id} がある`);
   assert.ok(html.includes(`<div>${label}</div>`), `ラベル「${label}」がある`);
 }
@@ -29,7 +30,8 @@ for (const id of ['records-mode-analysis', 'an-filter-month', 'an-filter-kishu',
   assert.ok(html.includes(`id="${id}"`), `${id} がある`);
 }
 assert.ok(!html.includes("setRankPeriod("), '総合タブの期間ボタンは月の絞り込みに統合して消してある');
-assert.ok(html.includes("if (tab === 'master') tab = 'hoshu';"), "switchTab('master') は報酬・設定へ向く");
+assert.ok(html.includes("if (tab === 'stock') {") && html.includes("tab = 'settle';"), "switchTab('stock') は精算タブへ向く");
+assert.ok(!html.includes("if (tab === 'master') tab = 'hoshu';"), "switchTab('master') は新しいマスタタブへ向く");
 
 // --- 絞り込み・要約に使う記録 ---
 context.recs = [

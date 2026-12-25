@@ -151,7 +151,7 @@ for (const action of ['init', 'records', 'getAutoEvents', 'getManualEvents', 'ge
   await call('loadInit()');
   assert.equal(context.__fetches, 0, '今日の保存があれば取り直さない');
   assert.equal(elemById('header-sub').textContent, '全1件');
-  assert.ok(elemById('header-updated').textContent.startsWith('最終更新 '), '最終更新を出す');
+  assert.ok(elemById('header-updated').textContent.startsWith('更新 '), '最後に更新した時刻を出す');
   assert.ok(!elemById('header-sub').textContent.includes('更新中'), '取り直していないので（更新中...）は出さない');
 
   // 日付が変わった保存のとき：取り直す（取り直している間だけ（更新中...））

@@ -43,8 +43,8 @@ html.theme-race.font-michroma{--font-num:'Michroma',sans-serif;--num-w:400;--num
 .theme-meter{color-scheme:dark;}
 .theme-meter .app::before{opacity:.32;}
 .night{--ink:#000000;--panel:rgba(6,13,28,.9);--raise:#091326;--rule:rgba(120,150,200,.16);--line:rgba(130,155,200,.26);--fg:#c9d4e6;--fg2:#8fa0bd;--fg3:#60708c;--gold:#d9be86;--green:#61c7ac;--red:#d67c82;--plus:#61c7ac;--minus:#d67c82;--warn:#d9be86;--focus:#d9be86;}
-button.switch{position:relative;width:56px;height:34px;padding:0;}
-button.switch::after{content:'';position:absolute;top:50%;left:4px;width:22px;height:22px;border-radius:50%;background:var(--fg3);transform:translateY(-50%);transition:left .2s,background .2s;}
+button.switch{position:relative;width:56px;height:44px;padding:0;}
+button.switch::after{content:'';position:absolute;top:50%;left:4px;width:24px;height:24px;border-radius:50%;background:var(--fg3);transform:translateY(-50%);transition:left .2s,background .2s;}
 button.switch[aria-pressed="true"]::after{left:28px;background:#ffe1a0;}
 
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
@@ -67,24 +67,24 @@ svg{fill:none;stroke:currentColor;stroke-width:1.65;stroke-linejoin:round;stroke
 /* 見出し（ヘッダー） */
 .header{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 14px;height:48px;border-bottom:1px solid rgba(197,169,117,.24);background:linear-gradient(180deg,rgba(4,11,27,.92),rgba(4,11,27,.72));}
 .header-left{display:flex;align-items:center;gap:9px;min-width:0;}
-.header-title-wrap{min-width:0;}
-.app-title{font-size:15px;font-weight:700;color:var(--gold);white-space:nowrap;letter-spacing:.02em;}
-.header-sub{font-size:11px;color:var(--fg2);margin-top:0;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px;}
-.header-updated{font-size:10px;color:var(--fg3);line-height:1.1;}
+.header-title-wrap{min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 6px;align-items:baseline;}
+.app-title{font-size:15px;font-weight:700;color:var(--gold);white-space:nowrap;letter-spacing:.02em;grid-column:1/-1;line-height:1.3;}
+.header-sub{grid-column:1;grid-row:2;font-size:12px;color:var(--fg2);margin-top:0;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px;}
+.header-updated{grid-column:2;grid-row:2;font-size:12px;color:var(--fg2);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .header-actions{display:flex;align-items:center;gap:2px;flex-shrink:0;}
-.header-btn{display:inline-flex;align-items:center;gap:5px;color:var(--muted);padding:8px 7px;min-height:40px;min-width:40px;justify-content:center;font-size:12px;border-radius:8px;}
+.header-btn{display:inline-flex;align-items:center;gap:5px;color:var(--muted);padding:8px 7px;min-height:44px;min-width:44px;justify-content:center;font-size:12px;border-radius:8px;}
 .header-btn:active{color:var(--gold);}
 .header-btn .icon{width:21px;height:21px;}
 .star{display:inline-block;width:22px;height:22px;flex-shrink:0;background:linear-gradient(135deg,#fff,#ffda82 54%,#aa7a35);clip-path:polygon(50% 0,60% 37%,87% 14%,65% 42%,100% 50%,63% 60%,76% 79%,57% 65%,50% 100%,41% 63%,14% 87%,34% 57%,0 50%,37% 42%,21% 19%,43% 34%);}
 
 /* 下部ナビ（5タブ） */
 .bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid rgba(197,169,117,.4);background:rgba(7,17,39,.97);z-index:200;height:calc(66px + env(safe-area-inset-bottom));padding:0 4px env(safe-area-inset-bottom);}
-.nav-btn{position:relative;background:none;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:500;color:var(--muted);min-height:54px;padding:6px 0;}
+.nav-btn{position:relative;background:none;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:500;color:var(--muted);min-height:54px;padding:6px 0;}
 .nav-btn.active{color:var(--gold);background:linear-gradient(rgba(244,208,131,.15),transparent);}
 .nav-btn.active::before{content:'';position:absolute;top:0;width:72%;height:2px;background:var(--gold);box-shadow:0 0 10px rgba(255,199,88,.6);}
 .nav-btn .icon{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.5;}
 .nav-btn>div:last-child{white-space:nowrap;}
-@media(max-width:350px){.nav-btn{font-size:10px}.header-btn span{display:none;}}
+@media(max-width:350px){.nav-btn{font-size:12px}.header-btn span{display:none;}}
 
 /* タブ */
 .tab-content{display:none;padding:10px 14px 0;}
@@ -103,33 +103,27 @@ svg{fill:none;stroke:currentColor;stroke-width:1.65;stroke-linejoin:round;stroke
 .row-label{font-size:13px;color:var(--fg2);flex-shrink:0;display:flex;align-items:center;gap:8px;}
 .row-ctl{flex:1;min-width:0;display:flex;justify-content:flex-end;align-items:center;gap:8px;}
 
-.chip{background:rgba(9,19,46,.75);border:1px solid rgba(172,190,224,.33);border-radius:999px;padding:8px 15px;font-size:13px;font-weight:600;color:var(--fg2);white-space:nowrap;min-height:38px;}
+.chip{background:rgba(9,19,46,.75);border:1px solid rgba(172,190,224,.33);border-radius:999px;padding:8px 15px;font-size:13px;font-weight:600;color:var(--fg2);white-space:nowrap;min-height:44px;}
 .chip.active,.chip.selected{border-color:#ecd39b;color:var(--gold);background:#3b4264;}
 
 /* 絞り込み */
-.filter-section{padding:10px 12px;margin-bottom:10px;}
-.filter-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
-.filter-row:last-child{margin-bottom:0;}
-.filter-label{font-size:12px;color:var(--fg2);width:44px;flex-shrink:0;}
-.filter-chips{display:flex;gap:6px;overflow-x:auto;flex:1;min-width:0;padding-bottom:2px;scrollbar-width:none;}
-.filter-chips::-webkit-scrollbar{display:none;}
 .filters{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:10px;}
 .filters::-webkit-scrollbar{display:none;}
-.filters button,.filters .chip{flex:none;padding:7px 15px;border:1px solid rgba(172,190,224,.33);border-radius:20px;font-size:13px;background:rgba(9,19,46,.86);color:var(--fg2);min-height:38px;cursor:pointer;}
+.filters button,.filters .chip{flex:none;padding:7px 15px;border:1px solid rgba(172,190,224,.33);border-radius:20px;font-size:13px;background:rgba(9,19,46,.86);color:var(--fg2);min-height:44px;cursor:pointer;}
 .filters button.on,.filters .chip.active{background:#3b4264;color:var(--gold);border-color:#ecd39b;}
 
 .seg{display:inline-flex;border:1px solid rgba(105,121,149,.5);border-radius:8px;overflow:hidden;flex-shrink:0;}
-.seg button{background:none;border:0;color:#b7c6de;font-size:12px;font-weight:600;padding:0 11px;min-height:34px;cursor:pointer;}
+.seg button{background:none;border:0;color:#b7c6de;font-size:12px;font-weight:600;padding:0 11px;min-height:44px;cursor:pointer;}
 .seg button[aria-pressed="true"]{background:#ffe1a0;color:#121c32;font-weight:700;}
 .seg[aria-disabled="true"]{opacity:.4;}
 .switch{display:inline-flex;border:1px solid rgba(105,121,149,.5);border-radius:8px;overflow:hidden;flex-shrink:0;background:rgba(8,17,47,.85);}
-.switch button{background:none;border:0;color:#b7c6de;font-size:12px;font-weight:600;padding:0 10px;min-height:33px;cursor:pointer;white-space:nowrap;}
+.switch button{background:none;border:0;color:#b7c6de;font-size:12px;font-weight:600;padding:0 10px;min-height:44px;cursor:pointer;white-space:nowrap;}
 .switch button[aria-pressed="true"],.switch button.on{background:#ffe1a0;color:#121c32;font-weight:700;}
 .tools{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;}
 .tools .switch{margin:0;}
 .tools label{font-size:12px;display:flex;align-items:center;gap:4px;color:var(--fg2);}
 .tools input[type=checkbox]{accent-color:#ffdfa0;width:16px;height:16px;}
-.tools select{border:1px solid var(--rule);background:rgba(16,30,60,.93);color:var(--fg2);border-radius:8px;min-height:36px;padding:0 24px 0 8px;font-size:13px;max-width:120px;}
+.tools select{border:1px solid var(--rule);background:rgba(16,30,60,.93);color:var(--fg2);border-radius:8px;min-height:44px;padding:0 24px 0 8px;font-size:13px;max-width:120px;}
 
 /* 入力欄 */
 .set-input,.an-filter-select{width:100%;min-width:0;background:rgba(7,17,40,.8);border:1px solid var(--line);border-radius:var(--r-ctl);padding:9px 11px;font-size:16px;font-weight:500;min-height:44px;color:var(--fg);font-family:var(--font-text);}
@@ -147,22 +141,23 @@ select option{background:#0d1b36;color:var(--fg);}
 .set-btn-save,.cta{background:#ffe1a0;border:0;border-radius:9px;color:#101c36;font-size:16px;font-weight:700;cursor:pointer;min-height:48px;padding:0 14px;width:100%;}
 .set-btn-save{flex:1;font-size:14px;min-height:44px;}
 .set-btn-cancel{flex:1;padding:12px 14px;background:none;border:1px solid var(--rule);border-radius:8px;color:var(--fg2);font-size:14px;font-weight:600;cursor:pointer;min-height:44px;}
+.set-btn-add{margin-bottom:6px;}
 .set-btn-add,.load-more{width:100%;background:rgba(9,19,46,.6);border:1px dashed var(--line);border-radius:8px;padding:11px;font-size:13px;color:var(--fg);cursor:pointer;min-height:44px;margin-top:6px;}
 .delete-btn,.danger{width:100%;background:none;border:1px solid var(--minus);border-radius:8px;padding:12px;font-size:14px;color:var(--minus);cursor:pointer;min-height:44px;}
-.set-icon-btn,.set-icon-btn.edit,.set-icon-btn.del{background:none;border:1px solid var(--rule);border-radius:8px;color:var(--fg2);font-size:12px;padding:7px 10px;min-height:38px;cursor:pointer;}
+.set-icon-btn,.set-icon-btn.edit,.set-icon-btn.del{background:none;border:1px solid var(--rule);border-radius:8px;color:var(--fg2);font-size:12px;padding:7px 10px;min-height:44px;cursor:pointer;}
 .set-icon-btn.del{color:var(--minus);}
-.cal-nav-btn,.pick{background:none;border:0;color:var(--gold);min-width:32px;min-height:36px;display:inline-flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;}
+.cal-nav-btn,.pick{background:none;border:0;color:var(--gold);min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;}
 .cal-nav-btn svg,.pick svg{width:17px;height:17px;}
-.event-add-btn,.stock-reload-btn{background:rgba(9,19,46,.7);border:1px solid rgba(172,190,224,.33);border-radius:8px;padding:7px 12px;color:var(--gold);font-size:13px;font-weight:600;min-height:38px;cursor:pointer;}
+.event-add-btn,.stock-reload-btn{background:rgba(9,19,46,.7);border:1px solid rgba(172,190,224,.33);border-radius:8px;padding:7px 12px;color:var(--gold);font-size:13px;font-weight:600;min-height:44px;cursor:pointer;}
 .hoshu-confirm-btn{width:100%;padding:14px;background:#ffe1a0;border:0;border-radius:10px;color:#101c36;font-size:15px;font-weight:700;cursor:pointer;min-height:50px;margin-bottom:6px;}
 .hoshu-confirm-btn:disabled{opacity:.4;cursor:not-allowed;}
-.redeem-btn{min-width:64px;height:38px;background:rgba(255,225,160,.07);border:1px solid rgba(216,187,127,.65);color:var(--gold);border-radius:8px;font-size:14px;font-weight:600;padding:0 10px;}
+.redeem-btn{min-width:64px;height:44px;background:rgba(255,225,160,.07);border:1px solid rgba(216,187,127,.65);color:var(--gold);border-radius:8px;font-size:14px;font-weight:600;padding:0 10px;}
 .redeem-btn:disabled{opacity:.4;}
 
 /* 要約バー */
 .summary-bar{padding:10px 12px;margin-bottom:10px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
 .sb-item{text-align:center;min-width:0;}
-.sb-label{font-size:11px;color:var(--fg2);margin-bottom:2px;}
+.sb-label{font-size:12px;color:var(--fg2);margin-bottom:2px;}
 .sb-val{font-family:var(--font-num);font-variant-numeric:tabular-nums;letter-spacing:var(--num-ls,0);font-size:var(--kv-size);font-weight:var(--num-w,600);overflow-wrap:anywhere;}
 .sb-val.pos{color:var(--plus);}
 .sb-val.neg{color:var(--minus);}
@@ -170,30 +165,24 @@ select option{background:#0d1b36;color:var(--fg);}
 .summary strong{font-size:16px;font-family:var(--font-num);font-variant-numeric:tabular-nums;}
 
 /* 記録の一覧 */
-.record-card{background:transparent;border:0;border-bottom:1px solid var(--rule);border-radius:0;padding:11px 0;cursor:pointer;min-width:0;overflow-wrap:anywhere;}
-.record-card:last-of-type{border-bottom:0;}
-.record-card:active{opacity:.7;}
-.rc-row1{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:5px;min-width:0;}
-.rc-left1{flex:1;min-width:0;}
-.rc-date{font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:12px;color:var(--fg2);}
-.rc-shop-dai{font-size:12px;color:var(--fg3);margin-top:1px;overflow-wrap:anywhere;}
-.rc-kishu{font-size:14px;font-weight:600;margin-top:2px;overflow-wrap:anywhere;}
-.rc-right1{text-align:right;flex-shrink:0;}
-.rc-kosshi{font-family:var(--font-num);font-variant-numeric:tabular-nums;letter-spacing:var(--num-ls,0);font-size:var(--hero-size);font-weight:var(--num-w,600);line-height:1.2;}
-.rc-kosshi.pos{color:var(--plus);}
-.rc-kosshi.neg{color:var(--minus);}
-.rc-jikan{font-size:12px;color:var(--fg2);font-family:var(--font-num);font-variant-numeric:tabular-nums;}
-.rc-divider{height:1px;background:var(--rule);margin:8px 0;}
-.rc-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;}
-.rc-stat{background:transparent;border:1px solid var(--rule);border-radius:7px;padding:5px 7px;min-width:0;}
-.rc-stat-label{font-size:10px;color:var(--fg2);margin-bottom:2px;}
-.rc-stat-val{font-family:var(--font-num);font-variant-numeric:tabular-nums;letter-spacing:var(--num-ls,0);font-size:var(--num-small);font-weight:var(--num-w,600);overflow-wrap:anywhere;}
-.rc-stat-val.pos{color:var(--plus);}
-.rc-stat-val.neg{color:var(--minus);}
-.rc-stat-val.info{color:var(--fg);}
-.rc-footer{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;}
-.hoshu-note{font-family:var(--font-num);font-size:12px;color:var(--gold);}
-.rc-uchi-badge{display:inline-flex;align-items:center;border-radius:999px;border:1px solid currentColor;color:var(--fg2);font-size:11px;font-weight:700;padding:2px 8px;}
+#records-list{background:linear-gradient(150deg,rgba(9,21,44,.88),rgba(6,15,34,.84));border:1px solid var(--line);border-radius:12px;padding:2px 12px;}
+.pick-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
+.rec-summary{grid-template-columns:repeat(2,minmax(0,1fr)) auto auto;}
+@media(max-width:360px){.rec-summary{grid-template-columns:1fr 1fr;}}
+.rec-summary .sb-val{white-space:nowrap;}
+.rec-row{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:0 9px;align-items:center;width:100%;min-height:60px;padding:8px 0;border:0;border-top:1px solid var(--rule);background:none;color:var(--fg);font:inherit;text-align:left;cursor:pointer;}
+.rec-row:first-child{border-top:0;}
+.rec-row small{display:block;font-size:12px;color:var(--fg2);}
+.rec-date{color:var(--gold);font-size:13px;font-variant-numeric:tabular-nums;}
+.rec-row.same .rec-date{visibility:hidden;}
+.rec-date .sun{color:#ff9ba3;}.rec-date .sat{color:#9cc8ff;}
+.rec-main b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rec-main small{overflow-wrap:anywhere;}
+.nowrap{white-space:nowrap;}
+.rec-val{text-align:right;font-variant-numeric:tabular-nums;}
+.rec-val b{font-family:var(--font-num);font-size:17px;}
+.pos{color:var(--plus);}.neg{color:var(--minus);}
+.rc-uchi-badge{display:inline-flex;align-items:center;border-radius:999px;border:1px solid currentColor;color:var(--fg2);font-size:12px;font-weight:700;padding:2px 8px;}
 .rc-uchi-badge.owner{color:var(--plus);}
 
 /* ホーム */
@@ -208,7 +197,7 @@ select option{background:#0d1b36;color:var(--fg);}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;padding:12px 0;}
 .stats>div{padding:0 4px;min-width:0;}
 .stats>div+div{border-left:1px solid var(--rule);}
-.stats small,.muted{font-size:11px;color:var(--muted);}
+.stats small,.muted{font-size:12px;color:var(--muted);}
 .stats b{display:block;font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:var(--kv-size);font-weight:var(--num-w,600);margin-top:2px;overflow-wrap:anywhere;}
 .stats b.pos{color:var(--plus);}.stats b.neg{color:var(--minus);}
 .calendar{padding:11px 10px;}
@@ -218,11 +207,11 @@ select option{background:#0d1b36;color:var(--fg);}
 .monthly-title{font-size:15px;font-weight:700;color:var(--gold);display:flex;align-items:center;gap:5px;}
 .monthly .switch{margin-left:auto;}
 .days{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:2px;}
-.dow{color:var(--muted);font-size:11px;padding:0 0 4px;}
+.dow{color:var(--muted);font-size:12px;padding:0 0 4px;}
 .dow.sun,.day.sun{color:var(--minus);}
 .dow.sat,.day.sat{color:#ffd98e;}
 .day{font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:13px;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:6px;color:#d3dff3;padding:2px 1px;min-width:0;overflow:hidden;}
-.day i{font-style:normal;font-size:clamp(9px,2.55vw,11px);line-height:1.35;letter-spacing:-.04em;white-space:nowrap;}
+.day i{font-style:normal;font-size:12px;line-height:1.35;letter-spacing:-.04em;white-space:nowrap;}
 .day.win{background:rgba(67,139,136,.21);}
 .day.loss{background:rgba(199,92,104,.15);}
 .day.today{box-shadow:inset 0 0 0 1px var(--gold);color:var(--gold);background:rgba(243,205,115,.12);}
@@ -230,15 +219,15 @@ select option{background:#0d1b36;color:var(--fg);}
 .day.selected.today{box-shadow:inset 0 0 0 2px var(--gold);}
 .chart{position:relative;}
 .plot{height:156px;width:100%;display:block;overflow:visible;margin-top:4px;}
-.plot text{fill:#c6d4e7;stroke:none;font-size:11px;font-family:var(--font-num);}
-.legend{display:flex;gap:18px;justify-content:center;font-size:11px;color:#dfe9fa;margin:8px 0 10px;}
+.plot text{fill:#c6d4e7;stroke:none;font-size:12px;font-family:var(--font-num);}
+.legend{display:flex;gap:18px;justify-content:center;font-size:12px;color:#dfe9fa;margin:8px 0 10px;}
 .legend i{font-style:normal;display:inline-flex;align-items:center;gap:5px;}
 .legend i:before{content:'';display:inline-block;width:14px;height:2px;background:var(--plus);}
 .legend i+i:before{background:var(--gold);height:0;border-top:2px dashed var(--gold);}
 .pay{display:flex;padding:0;overflow:hidden;margin-bottom:10px;}
 .pay>div{flex:1;padding:11px 12px;position:relative;text-align:left;min-width:0;cursor:pointer;}
 .pay>div+div{border-left:1px solid var(--rule);}
-.pay>div small{display:block;font-size:11px;color:var(--muted);}
+.pay>div small{display:block;font-size:12px;color:var(--muted);}
 .pay>div b{display:block;font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:19px;font-weight:var(--num-w,600);margin-top:1px;color:var(--fg);overflow-wrap:anywhere;}
 .pay>div:last-child b{color:var(--gold);}
 .pay>div:after{content:'›';position:absolute;top:10px;right:10px;color:#ebcf91;font-size:18px;}
@@ -246,11 +235,11 @@ select option{background:#0d1b36;color:var(--fg);}
 .todaypanel{padding:10px 12px 8px;}
 .todaypanel h2,.panel h2.panel-h{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;font-weight:700;margin-bottom:4px;}
 .todaypanel h2 span:before,.panel h2.panel-h span:before{content:'✦';color:var(--gold);margin-right:6px;}
-.todaypanel h2 small{font-size:11px;font-weight:500;color:var(--gold);}
+.todaypanel h2 small{font-size:12px;font-weight:500;color:var(--gold);}
 .todaypanel button.row{width:100%;text-align:left;min-height:44px;font-size:13px;color:var(--fg);}
 .todaypanel button.row:after{content:'›';color:var(--gold);font-size:18px;margin-left:2px;}
 .todaypanel .row span{flex:1;min-width:0;overflow-wrap:anywhere;}
-.todaypanel .row span small{color:var(--muted);font-size:11px;margin-left:6px;}
+.todaypanel .row span small{color:var(--muted);font-size:12px;margin-left:6px;}
 .todaypanel .row b{font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:16px;font-weight:var(--num-w,600);flex-shrink:0;}
 .panel.event{display:flex;align-items:center;gap:10px;min-height:46px;font-size:13px;color:var(--muted);cursor:pointer;padding:10px 12px;}
 .panel.event span.ev-label{color:var(--gold);flex-shrink:0;}
@@ -258,7 +247,7 @@ select option{background:#0d1b36;color:var(--fg);}
 .panel.event i{font-style:normal;margin-left:auto;color:var(--gold);}
 .empty{text-align:center;color:var(--muted);font-size:13px;padding:14px 10px;}
 .loading{text-align:center;padding:36px 20px;color:var(--fg3);font-size:13px;}
-.hint{text-align:center;color:var(--muted);font-size:11px;margin-top:8px;line-height:1.5;}
+.hint{text-align:center;color:var(--muted);font-size:12px;margin-top:8px;line-height:1.5;}
 
 /* 日別・打ち手の詳細（下から出るシート／dialog） */
 dialog.app-sheet{margin:auto auto 0;padding:14px 16px calc(20px + env(safe-area-inset-bottom));max-height:94dvh;overflow:auto;width:min(430px,100%);max-width:100%;background:linear-gradient(155deg,#17294b,#08142d 55%);color:var(--fg);border:0;border-top:2px solid var(--gold);border-radius:19px 19px 0 0;}
@@ -268,7 +257,7 @@ body:has(dialog[open],.detail-overlay.show,.modal-overlay.show,.settings-overlay
 dialog.app-sheet,.modal-overlay,.detail-overlay,.detail-panel,.settings-overlay{overscroll-behavior:contain;}
 .sheethead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;}
 .sheethead h2{font-size:19px;margin:0;font-weight:700;overflow-wrap:anywhere;}
-.close{width:35px;height:35px;background:rgba(179,217,255,.07);font-size:22px;color:var(--muted);border-radius:50%;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;}
+.close{width:44px;height:44px;background:rgba(179,217,255,.07);font-size:22px;color:var(--muted);border-radius:50%;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;}
 .desc{color:var(--muted);font-size:13px;margin:0 0 10px;line-height:1.55;overflow-wrap:anywhere;}
 .desc b{color:var(--gold);}
 .line{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:39px;border-bottom:1px solid var(--rule);font-size:13px;color:var(--muted);}
@@ -276,14 +265,14 @@ dialog.app-sheet,.modal-overlay,.detail-overlay,.detail-panel,.settings-overlay{
 .line b.pos{color:var(--plus);}.line b.neg{color:var(--minus);}
 .line.key{min-height:50px;}.line.key b{font-size:22px;color:var(--plus);}
 .sheet-actions{display:flex;gap:5px;margin:10px 0 14px;flex-wrap:wrap;}
-.sheet-actions button{flex:1;min-width:62px;border:1px solid rgba(172,190,224,.33);border-radius:7px;padding:10px 4px;font-size:13px;background:rgba(9,19,46,.75);color:var(--fg);}
+.sheet-actions button{flex:1;min-width:62px;min-height:44px;border:1px solid rgba(172,190,224,.33);border-radius:7px;padding:10px 4px;font-size:13px;background:rgba(9,19,46,.75);color:var(--fg);}
 .sheet-actions button.on{background:#3b4264;color:var(--gold);border-color:#ecd39b;}
 .sheetval{display:flex;align-items:center;gap:7px;background:#06122b;border:1px solid #e6c88c;border-radius:9px;padding:6px 14px;margin-top:6px;color:var(--gold);}
 .sheetval input{background:none;border:none;outline:none;color:inherit;min-width:0;flex:1;text-align:right;font:700 26px 'Saira Semi Condensed','Noto Sans JP',sans-serif;height:44px;}
 .sheetval span{flex-shrink:0;font-size:14px;}
-dialog.app-sheet select{width:100%;background:#162647;font-size:16px;text-align:left;padding:8px 26px 8px 10px;border-radius:6px;border:1px solid var(--line);color:var(--fg);min-height:42px;}
+dialog.app-sheet select{width:100%;background:#162647;font-size:16px;text-align:left;padding:8px 26px 8px 10px;border-radius:6px;border:1px solid var(--line);color:var(--fg);min-height:44px;}
 dialog.app-sheet h3{margin-top:14px;margin-bottom:4px;font-size:14px;color:var(--gold);}
-.badge{color:#a4b8d8;display:block;font-size:11px;margin-top:3px;}
+.badge{color:#a4b8d8;display:block;font-size:12px;margin-top:3px;}
 .undo{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#0e2a3c;padding:9px 12px;border-radius:7px;font-size:12px;margin-bottom:10px;}
 
 .detail-overlay{position:fixed;inset:0;z-index:300;display:none;align-items:flex-start;}
@@ -294,7 +283,7 @@ dialog.app-sheet h3{margin-top:14px;margin-bottom:4px;font-size:14px;color:var(-
 .detail-sub{font-size:12px;color:var(--fg2);margin-bottom:14px;line-height:1.6;overflow-wrap:anywhere;}
 .detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:14px;}
 .detail-item{padding:9px 11px;min-width:0;}
-.detail-label{font-size:11px;color:var(--fg2);margin-bottom:3px;overflow-wrap:anywhere;}
+.detail-label{font-size:12px;color:var(--fg2);margin-bottom:3px;overflow-wrap:anywhere;}
 .detail-val{font-family:var(--font-num);font-variant-numeric:tabular-nums;letter-spacing:var(--num-ls,0);font-size:var(--box-size);font-weight:var(--num-w,600);overflow-wrap:anywhere;}
 .detail-val.pos{color:var(--plus);}
 .detail-val.neg{color:var(--minus);}
@@ -334,93 +323,123 @@ dialog.modal-overlay::backdrop{background:rgba(1,6,21,.65);}
 .an-card{padding:12px 14px;margin-bottom:10px;}
 .an-filter-section{padding:10px;margin-bottom:10px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
 .an-filter-field{min-width:0;display:flex;flex-direction:column;gap:3px;}
-.an-filter-label{font-size:11px;color:var(--fg2);}
-.an-filter-select{padding:8px 22px 8px 8px;font-size:13px;min-height:42px;}
+.an-filter-label{font-size:12px;color:var(--fg2);}
+.an-filter-select{padding:8px 22px 8px 8px;font-size:13px;min-height:44px;}
 .an-filter-summary{padding:10px 12px;margin-bottom:10px;}
 .an-filter-summary .detail-item{padding:7px 9px;}
 .an-tabs{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto;scrollbar-width:none;}
 .an-tabs::-webkit-scrollbar{display:none;}
-.an-tab{flex:none;background:rgba(9,19,46,.75);border:1px solid rgba(172,190,224,.33);border-radius:999px;padding:8px 15px;font-size:13px;font-weight:600;color:var(--fg2);white-space:nowrap;cursor:pointer;min-height:38px;display:flex;align-items:center;}
+.an-tab{flex:none;background:rgba(9,19,46,.75);border:1px solid rgba(172,190,224,.33);border-radius:999px;padding:8px 15px;font-size:13px;font-weight:600;color:var(--fg2);white-space:nowrap;cursor:pointer;min-height:44px;display:flex;align-items:center;}
 .an-tab.active{border-color:#ecd39b;color:var(--gold);background:#3b4264;}
 .an-section{display:none;}
 .an-section.active{display:block;}
 .an-card-title{font-size:14px;font-weight:700;color:var(--fg);margin-bottom:10px;}
-.brief-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}
-.brief-grid .detail-item{padding:8px 9px;}
-.brief-line{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:42px;border-bottom:1px solid var(--rule);font-size:13px;}
-.brief-line:last-child{border-bottom:0;}
-.brief-line span{min-width:0;overflow-wrap:anywhere;}
-.brief-line span small{display:block;color:var(--fg2);font-size:11px;}
-.brief-line b{font-family:var(--font-num);font-variant-numeric:tabular-nums;font-weight:var(--num-w,600);font-size:15px;flex-shrink:0;}
+.an-net>strong{display:block;font-family:var(--font-num);font-size:30px;line-height:1.25;font-variant-numeric:tabular-nums;}
+.an-net small{font-size:12px;color:var(--fg2);font-weight:400;}
+.an-net>strong small{font-size:15px;color:inherit;margin-left:2px;}
+.an-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;}
+.an-pair small,.an-pair b{display:block;}
+.an-pair b{font-family:var(--font-num);font-size:16px;font-variant-numeric:tabular-nums;}
+.an-more{padding-top:2px;padding-bottom:2px;}
+.an-more[open]{padding-bottom:12px;}
+.an-more>summary,.an-month>summary{min-height:44px;display:flex;align-items:center;gap:9px;cursor:pointer;font-size:14px;list-style:none;}
+.an-more>summary::-webkit-details-marker,.an-month>summary::-webkit-details-marker,.an-group>summary::-webkit-details-marker{display:none;}
+.an-more>summary::before,.an-month>summary::before{content:"";width:7px;height:7px;border:solid var(--fg2);border-width:0 2px 2px 0;transform:rotate(-45deg);flex:none;}
+.an-more[open]>summary::before,.an-month[open]>summary::before{transform:rotate(45deg);}
+.un-scale{display:flex;justify-content:space-between;margin-top:4px;font-size:12px;color:var(--fg2);font-family:var(--font-num);}
+.an-five{display:grid;grid-template-columns:repeat(5,auto);gap:4px;}
+.an-five .an-tab{padding:0 2px;justify-content:center;border-radius:9px;min-width:0;}
+.an-sort{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--fg2);}
+.an-sort[hidden]{display:none;}
+.an-sort select{width:auto;min-width:130px;}
+.an-group,.an-month{border-top:1px solid var(--rule);}
+.an-group:first-child,.an-month:first-child{border-top:0;}
+.an-group[open]{padding-bottom:10px;}
+.an-group>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:9px 0;min-height:44px;}
+.an-name{font-size:14px;font-weight:600;overflow-wrap:anywhere;}
+.an-name small,.bd-date small{display:block;font-size:12px;color:var(--fg2);font-weight:400;}
+.an-group>summary>b,.an-month>summary>b{font-family:var(--font-num);font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.an-month>summary>span{flex:1;font-weight:600;}
+.an-bar{grid-column:1/-1;height:5px;border-radius:3px;background:var(--plus);}
+.an-bar.neg{background:var(--minus);}
 .brief-day{border-bottom:1px solid var(--rule);padding:8px 0;}
 .brief-day:last-child{border-bottom:0;}
-.brief-day>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px;cursor:pointer;}
+.brief-day>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;cursor:pointer;}
 .brief-day>summary::-webkit-details-marker{display:none;}
 .brief-day>summary .bd-date{font-size:13px;font-weight:600;}
 .brief-day>summary .bd-val{font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:15px;font-weight:var(--num-w,600);text-align:right;}
-.brief-day>summary .bd-val small{display:block;font-size:11px;color:var(--fg2);font-weight:400;}
+.brief-day>summary .bd-val small{display:block;font-size:12px;color:var(--fg2);font-weight:400;}
 .brief-rec{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0 8px 8px;border-top:1px dashed var(--rule);text-align:left;color:var(--fg);font-size:12px;}
 .brief-rec span{min-width:0;overflow-wrap:anywhere;}
-.brief-rec span small{display:block;color:var(--fg2);font-size:11px;}
+.brief-rec span small{display:block;color:var(--fg2);font-size:12px;}
 .brief-rec b{font-family:var(--font-num);font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px;}
-.rank-row{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--rule);}
-.rank-row:last-child{border-bottom:none;}
-.rank-num{font-family:var(--font-num);font-size:12px;color:var(--fg3);width:20px;flex-shrink:0;}
-.rank-name{flex:1;min-width:0;font-size:13px;overflow-wrap:anywhere;}
-.rank-sub{font-size:12px;color:var(--fg2);margin-top:1px;font-family:var(--font-num);}
-.rank-val{font-family:var(--font-num);font-variant-numeric:tabular-nums;letter-spacing:var(--num-ls,0);font-size:var(--num-small);font-weight:var(--num-w,600);text-align:right;flex-shrink:0;overflow-wrap:anywhere;}
-.rank-val.pos{color:var(--plus);}.rank-val.neg{color:var(--minus);}
-.rank-bar-wrap{width:100%;height:3px;background:var(--rule);border-radius:2px;margin-top:4px;}
-.rank-bar{height:3px;border-radius:2px;background:var(--fg);}
-.rank-bar.neg{background:var(--minus);}
 .un-dist{display:flex;align-items:flex-end;gap:3px;height:80px;margin-top:8px;}
 .un-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;}
 .un-bar{width:100%;border-radius:3px 3px 0 0;min-height:2px;}
-.un-bar-label{font-size:10px;color:var(--fg3);font-family:var(--font-num);}
+.un-bar-label{font-size:12px;color:var(--fg3);font-family:var(--font-num);}
 .summary-grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;}
 
 /* イベント */
 .event-mode-row{display:flex;gap:6px;margin-bottom:10px;}
-.event-mode-btn{flex:1;background:rgba(9,19,46,.75);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:14px;font-weight:600;color:var(--fg2);min-height:42px;}
+.event-mode-btn{flex:1;background:rgba(9,19,46,.75);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:14px;font-weight:600;color:var(--fg2);min-height:44px;}
 .event-mode-btn.active{border-color:#ecd39b;color:var(--gold);background:#3b4264;}
 .event-warning{margin-bottom:10px;padding:9px 11px;border-radius:8px;border:1px solid var(--warn);color:var(--warn);font-size:12px;line-height:1.5;background:rgba(255,224,160,.06);}
-.event-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;}
-.event-toolbar-actions{display:flex;align-items:center;gap:6px;}
-.event-filter-row{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;margin-bottom:10px;scrollbar-width:none;}
-.event-filter-row::-webkit-scrollbar{display:none;}
-.event-chip{background:rgba(9,19,46,.75);border:1px solid var(--line);border-radius:999px;padding:8px 15px;font-size:13px;font-weight:600;color:var(--fg2);white-space:nowrap;min-height:38px;}
-.event-chip.active{border-color:#ecd39b;color:var(--gold);background:#3b4264;}
-.event-cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
-.event-cal-cell{min-height:56px;background:rgba(9,21,44,.6);border:1px solid var(--rule);border-radius:8px;padding:5px 4px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;cursor:pointer;position:relative;}
-.event-cal-cell.empty{background:none;border-color:transparent;cursor:default;}
-.event-cal-cell.today{border-color:var(--gold);}
-.event-cal-cell.selected{border-color:var(--focus);background:rgba(243,205,115,.1);}
-.event-cal-day{font-size:11px;color:var(--fg2);font-family:var(--font-num);line-height:1;}
-.event-count-badge{min-width:20px;padding:2px 6px;border-radius:999px;border:1px solid currentColor;color:var(--gold);font-size:11px;font-family:var(--font-num);text-align:center;font-weight:600;}
-.event-count-badge.manual-only{color:var(--warn);}
-.event-day-header,.event-list-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;}
-.event-day-title,.event-list-title{font-size:14px;font-weight:700;color:var(--gold);}
-.event-day-sub,.event-list-sub{font-size:12px;color:var(--fg2);font-family:var(--font-num);}
-.event-items{display:flex;flex-direction:column;gap:0;}
-.event-item{background:transparent;border:0;border-bottom:1px solid var(--rule);border-radius:0;padding:11px 0;min-width:0;overflow-wrap:anywhere;}
-.event-item:last-child{border-bottom:0;}
-.event-item-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:6px;min-width:0;}
-.event-item-top>div{min-width:0;}
-.event-item-top>div:first-child{flex:1;}
-.event-item-top>div:last-child{flex-shrink:0;}
-.event-store{font-size:14px;font-weight:600;overflow-wrap:anywhere;}
-.event-area{font-size:12px;color:var(--fg3);margin-top:2px;overflow-wrap:anywhere;}
+.event-view{display:grid;grid-template-columns:1fr 1fr;margin-bottom:10px;}
+.event-view button{font-size:14px;}
+.event-toolbar{display:grid;grid-template-columns:44px minmax(0,1fr) 44px auto;align-items:center;gap:4px;margin-bottom:8px;}
+.event-toolbar b{color:var(--gold);font-size:15px;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.event-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;}
+.event-week button{min-height:64px;padding:4px 0;border:1px solid transparent;border-radius:9px;background:rgba(40,52,110,.4);color:var(--fg);display:grid;align-content:center;justify-items:center;line-height:1.25;cursor:pointer;}
+.event-week.month{gap:2px;}
+.event-week .dow{text-align:center;}
+@media(max-width:360px){.event-toolbar{grid-template-columns:32px minmax(0,1fr) 32px auto;gap:2px;}.event-toolbar .pick{min-width:32px;}.event-toolbar b{font-size:14px;}}
+.event-week.month button{min-height:48px;}
+.event-week button.past{opacity:.5;}
+.event-week button[aria-pressed="true"]{border-color:var(--gold);background:rgba(255,223,156,.16);opacity:1;}
+.event-week small{font-size:12px;color:var(--fg2);}
+.event-week b{font-size:17px;font-variant-numeric:tabular-nums;}
+.event-week.month b{font-size:15px;}
+.event-week i{font-style:normal;font-size:12px;color:var(--gold);font-variant-numeric:tabular-nums;}
+.event-week .sun{color:#ff9ba3;}.event-week .sat{color:#9cc8ff;}
+.event-title{display:flex;justify-content:space-between;align-items:baseline;font-size:16px;color:var(--gold);margin:0 0 4px;}
+.event-title small{font-size:13px;color:var(--fg2);font-weight:400;}
+.event-group{color:var(--gold);font-size:13px;padding:10px 0 2px;}
+.event-store-row{border-top:1px solid var(--rule);}
+.event-title+.event-store-row,.event-group+.event-store-row{border-top:0;}
+.event-store-row>summary,.event-unjudged>summary{list-style:none;cursor:pointer;}
+.event-store-row>summary::-webkit-details-marker,.event-unjudged>summary::-webkit-details-marker{display:none;}
+.event-store-row>summary{padding:9px 0;min-height:44px;}
+.event-store-row>summary>span{display:block;min-width:0;}
+.event-store-row>summary>.event-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;}
+.event-top b{font-size:15px;overflow-wrap:anywhere;}
+.event-top small{font-size:12px;color:var(--fg2);white-space:nowrap;}
+.event-names{color:var(--gold);font-size:14px;overflow-wrap:anywhere;}
+.event-line{font-size:13px;color:var(--fg2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.event-store-row[open] .event-line{display:none!important;}
+.event-info{font-size:12px;color:var(--fg2);}
+.event-unjudged{border-top:1px solid var(--rule);margin-top:4px;}
+.event-unjudged>summary{min-height:44px;display:flex;align-items:center;font-size:13px;color:var(--fg2);}
+.event-unjudged>summary::before{content:"";width:7px;height:7px;margin-right:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg);flex:none;}
+.event-unjudged[open]>summary::before{transform:rotate(45deg);}
+.event-foot{display:flex;justify-content:space-between;gap:8px;}
+.event-item{border-left:2px solid var(--gold);padding:2px 0 2px 10px;margin:0 0 10px;overflow-wrap:anywhere;}
 .event-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;}
-.event-tag{display:inline-flex;align-items:center;border-radius:999px;padding:3px 8px;font-size:11px;font-weight:700;border:1px solid currentColor;color:var(--fg2);max-width:100%;overflow-wrap:anywhere;}
+.home-ev-head{display:flex;justify-content:space-between;align-items:center;}
+.home-ev-head small{color:var(--gold);font-size:12px;}
+.home-ev{padding:6px 0;border-top:1px solid var(--rule);}
+.home-ev b{display:block;color:var(--fg);font-size:14px;}
+.home-ev span{display:block;color:var(--gold);font-size:13px;overflow-wrap:anywhere;}
+.home-ev-none{padding-top:4px;font-size:12px;}
+#home-event{display:block;}
+.event-tag{display:inline-flex;align-items:center;border-radius:999px;padding:3px 8px;font-size:12px;font-weight:700;border:1px solid currentColor;color:var(--fg2);max-width:100%;overflow-wrap:anywhere;}
 .event-tag.yellow{color:var(--warn);}.event-tag.blue{color:#8dbbff;}.event-tag.green{color:var(--plus);}.event-tag.orange{color:#ff8e9a;}.event-tag.gold{color:var(--gold);}.event-tag.purple{color:#c9a2ff;}.event-tag.gray{color:var(--fg2);}
 .event-tag.unjudged{color:var(--fg2);border-style:dashed;}
 .event-source{font-size:12px;color:var(--fg2);}
-.event-date{font-size:12px;color:var(--fg2);font-family:var(--font-num);white-space:nowrap;}
 .event-note{margin-top:7px;font-size:12px;color:var(--fg2);line-height:1.5;overflow-wrap:anywhere;}
-.event-delete{background:none;border:1px solid var(--rule);border-radius:var(--r-ctl);color:var(--minus);font-size:12px;padding:7px 9px;min-height:38px;}
+.event-delete{background:none;border:1px solid var(--rule);border-radius:var(--r-ctl);color:var(--minus);font-size:12px;padding:7px 9px;min-height:44px;}
 .event-empty{padding:18px 12px;text-align:center;color:var(--fg3);font-size:13px;}
 .event-modal-field{margin-bottom:12px;}
-.event-modal-label{display:block;font-size:11px;color:var(--fg2);margin-bottom:6px;}
+.event-modal-label{display:block;font-size:12px;color:var(--fg2);margin-bottom:6px;}
 .event-modal-actions{display:flex;gap:8px;}
 .event-note-row{display:grid;grid-template-columns:1fr;gap:8px;padding:10px 0;border-bottom:1px solid var(--rule);}
 .event-note-row:last-child{border-bottom:none;}
@@ -428,21 +447,17 @@ dialog.modal-overlay::backdrop{background:rgba(1,6,21,.65);}
 .event-note-controls{display:flex;gap:8px;align-items:center;}
 .event-note-input{flex:1;}
 .event-note-save{flex-shrink:0;min-width:72px;}
-.event-pledge{margin-top:7px;font-size:12px;color:var(--fg2);line-height:1.5;cursor:pointer;overflow-wrap:anywhere;}
-.event-pledge-label{color:var(--fg3);font-size:11px;margin-right:4px;}
-.event-pledge-text{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;}
-.event-pledge.expanded .event-pledge-text{display:block;-webkit-line-clamp:unset;overflow:visible;}
-.event-store-info{margin-top:5px;font-size:11px;color:var(--fg3);line-height:1.5;overflow-wrap:anywhere;}
-.event-store-info b{color:var(--fg2);font-weight:600;}
+.event-pledge{margin-top:7px;font-size:13px;color:var(--fg);line-height:1.55;overflow-wrap:anywhere;}
+.event-pledge-label{display:block;color:var(--fg2);font-size:12px;}
 
 /* 貯玉 */
 .stock-card{padding:12px;margin-bottom:10px;}
 .stock-section-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;}
 .stock-section-title h2{font-size:15px;color:var(--gold);margin:0;}
-.stock-section-title small{font-size:11px;color:var(--fg2);}
+.stock-section-title small{font-size:12px;color:var(--fg2);}
 .stock-panel{padding:0 12px 4px;margin-bottom:10px;background:linear-gradient(115deg,rgba(16,30,63,.92),rgba(8,19,41,.86));border:1px solid rgba(138,160,206,.33);border-radius:12px;}
 .stock-panel-title{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:42px;border-bottom:1px solid rgba(200,172,119,.27);font-size:15px;color:var(--gold);font-weight:700;}
-.stock-panel-title small{font-size:11px;color:var(--fg2);font-weight:500;}
+.stock-panel-title small{font-size:12px;color:var(--fg2);font-weight:500;}
 .stock-row{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 2px;background:none;border:0;border-top:1px solid var(--rule);color:var(--fg);text-align:left;font:inherit;cursor:pointer;min-height:48px;min-width:0;}
 .stock-row:first-of-type{border-top:0;}
 .stock-row span{overflow-wrap:anywhere;}
@@ -455,7 +470,7 @@ dialog.modal-overlay::backdrop{background:rgba(1,6,21,.65);}
 .stock-history-main strong{font-family:var(--font-num);font-variant-numeric:tabular-nums;white-space:nowrap;flex-shrink:0;}
 .stock-history-sub{color:var(--fg2);font-size:12px;margin-top:4px;overflow-wrap:anywhere;}
 .stock-actions{display:flex;gap:7px;margin-top:7px;}
-.stock-actions button{background:none;border:1px solid var(--rule);border-radius:8px;color:var(--fg2);padding:7px 10px;font-size:12px;min-height:38px;}
+.stock-actions button{background:none;border:1px solid var(--rule);border-radius:8px;color:var(--fg2);padding:7px 10px;font-size:12px;min-height:44px;}
 .stock-form-actions{display:flex;gap:8px;}
 .stock-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin-bottom:10px;}
 .stock-field{min-width:0;}
@@ -471,13 +486,13 @@ dialog.modal-overlay::backdrop{background:rgba(1,6,21,.65);}
 .stock-account .acc-name{min-width:0;overflow-wrap:anywhere;font-size:14px;}
 .stock-account .acc-name:after{content:'›';color:#9eafd1;margin-left:5px;}
 .stock-account b{font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:19px;font-weight:var(--num-w,600);white-space:nowrap;}
-.stock-account b small{font-size:11px;color:var(--fg2);font-weight:500;margin-left:3px;}
+.stock-account b small{font-size:12px;color:var(--fg2);font-weight:500;margin-left:3px;}
 
 /* 精算 */
 .dues{display:flex;align-items:center;justify-content:space-around;text-align:center;padding:13px 0 15px;margin-bottom:10px;background:linear-gradient(105deg,rgba(25,45,80,.78),rgba(11,22,48,.6));border:1px solid rgba(206,180,117,.4);border-radius:12px;}
 .dues>div{width:50%;min-width:0;padding:0 6px;}
 .dues>div+div{border-left:1px solid rgba(227,188,122,.44);}
-.dues small{display:block;font-size:11px;color:var(--muted);}
+.dues small{display:block;font-size:12px;color:var(--muted);}
 .dues b{display:block;font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:clamp(23px,6.7vw,29px);letter-spacing:-.035em;font-weight:700;margin-top:2px;overflow-wrap:anywhere;}
 .dues b small{margin-left:4px;color:inherit;font-size:14px;display:inline;}
 .dues>div+div b{color:var(--gold);}
@@ -486,54 +501,37 @@ dialog.modal-overlay::backdrop{background:rgba(1,6,21,.65);}
 .settle-due{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;min-height:54px;border-top:1px solid var(--rule);font-size:13px;padding:4px 0;}
 .settle-due:first-of-type{border-top:0;}
 .settle-due span{min-width:0;overflow-wrap:anywhere;}
-.settle-due span small{display:block;font-size:11px;color:var(--fg2);}
+.settle-due span small{display:block;font-size:12px;color:var(--fg2);}
 .settle-due b{font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:18px;font-weight:var(--num-w,600);white-space:nowrap;}
 .settle-due b small{color:inherit;font-size:12px;display:inline;}
-.settle-due button{border:1px solid rgba(135,183,255,.54);background:rgba(69,122,188,.15);color:#c8e5ff;padding:0 8px;font-size:13px;min-width:78px;min-height:38px;border-radius:7px;font-weight:600;}
+.settle-due button{border:1px solid rgba(135,183,255,.54);background:rgba(69,122,188,.15);color:#c8e5ff;padding:0 8px;font-size:13px;min-width:78px;min-height:44px;border-radius:7px;font-weight:600;}
 .settle-due.claim b,.settle-due.claim button{color:var(--gold);}
 .settle-due.claim button{border-color:rgba(203,160,95,.62);background:rgba(181,128,55,.15);}
 .settle-due button.done{border-color:transparent;color:var(--plus);background:rgba(110,227,197,.06);}
 .settle-due button:disabled{background:none;border:1px solid var(--rule);color:var(--fg2);opacity:1;}
-.settle-due .changed{color:var(--warn);font-size:11px;display:block;margin-top:2px;}
+.settle-due .changed{color:var(--warn);font-size:12px;display:block;margin-top:2px;}
 .claim-row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;min-height:48px;border-bottom:1px solid var(--rule);font-size:13px;}
 .claim-row-main{min-width:0;}
-.claim-row-main small{display:block;color:var(--fg2);font-size:11px;overflow-wrap:anywhere;}
+.claim-row-main small{display:block;color:var(--fg2);font-size:12px;overflow-wrap:anywhere;}
 .claim-row-side{display:flex;align-items:center;gap:8px;}
 .claim-row-side b{font-family:var(--font-num);font-size:16px;white-space:nowrap;}
-.claim-row-side button{border:1px solid rgba(135,183,255,.54);background:rgba(69,122,188,.15);color:#c8e5ff;padding:0 8px;font-size:12px;min-width:82px;min-height:36px;border-radius:7px;}
+.claim-row-side button{border:1px solid rgba(135,183,255,.54);background:rgba(69,122,188,.15);color:#c8e5ff;padding:0 8px;font-size:12px;min-width:82px;min-height:44px;border-radius:7px;}
 .claim-row-side button.done{border-color:transparent;color:var(--plus);background:rgba(110,227,197,.06);}
 @media(max-width:360px){.settle-due{gap:6px}.settle-due b{font-size:16px}.settle-due button{min-width:68px;font-size:12px}.settle-panel{padding-left:9px;padding-right:9px}.dues b{font-size:22px}}
 
 /* 報酬履歴・設定 */
-.settings-overlay{position:fixed;inset:0;z-index:400;display:none;overflow-y:auto;background:linear-gradient(160deg,rgba(12,26,55,.98),rgba(4,11,27,.99) 60%);padding:0 0 40px;}
+.settings-overlay{position:fixed;inset:0;z-index:400;display:none;overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(160deg,rgba(12,26,55,.98),rgba(4,11,27,.99) 60%);padding:0 0 calc(40px + env(safe-area-inset-bottom));}
+body.settings-open{overflow:hidden;}
+body.settings-open .bottom-nav{display:none;}
 .settings-overlay.show{display:block;}
 .settings-inner{max-width:430px;margin:0 auto;padding:0 14px;}
 .settings-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;height:48px;background:rgba(7,17,39,.96);border-bottom:1px solid rgba(197,169,117,.3);margin:0 -14px 10px;padding:0 14px;}
 .settings-head .sheethead{width:100%;margin:0;}
 .settings-head h2{font-size:17px;color:var(--gold);}
-.rh-month-sub{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:10px;padding:6px 2px;border-bottom:1px solid var(--rule);font-family:var(--font-num);font-size:12px;color:var(--fg2);}
-.rh-item{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--rule);min-width:0;}
-.rh-item-main{flex:1;min-width:0;}
-.rh-uchi{font-size:13px;font-weight:600;overflow-wrap:anywhere;}
-.rh-meta{font-size:12px;color:var(--fg2);font-family:var(--font-num);margin-top:2px;overflow-wrap:anywhere;}
-.rh-sub{font-size:12px;color:var(--fg3);font-family:var(--font-num);margin-top:2px;overflow-wrap:anywhere;}
-.rh-yen{flex-shrink:0;text-align:right;font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:var(--kv-size);font-weight:var(--num-w,600);color:var(--fg);}
-.rh-yen.zero{color:var(--fg3);font-size:13px;}
-.rh-total{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--rule);font-family:var(--font-num);font-size:13px;}
-.rh-uchi-details{border-bottom:1px solid var(--rule);}
-.rh-uchi-details:last-of-type{border-bottom:0;}
-.rh-uchi-summary{display:flex;align-items:baseline;gap:10px;cursor:pointer;list-style:none;min-height:44px;padding:10px 0;}
-.rh-uchi-summary::-webkit-details-marker{display:none;}
-.rh-uchi-summary::after{content:'開く';font-size:11px;color:var(--fg3);flex-shrink:0;}
-.rh-uchi-details[open]>summary::after{content:'閉じる';}
-.rh-uchi-main{flex:1;min-width:0;display:grid;gap:1px;}
-.rh-uchi-name{font-size:13px;font-weight:600;overflow-wrap:anywhere;}
-.rh-uchi-nums{font-family:var(--font-num);font-size:12px;color:var(--fg2);overflow-wrap:anywhere;}
-.rh-uchi-body{padding:0 0 8px 10px;border-left:1px solid var(--rule);}
 .set-details{padding:10px 12px;margin-bottom:10px;}
-.set-details>summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--fg);list-style:none;min-height:40px;display:flex;align-items:center;}
+.set-details>summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--fg);list-style:none;min-height:44px;display:flex;align-items:center;}
 .set-details>summary::-webkit-details-marker{display:none;}
-.set-details>summary::after{content:'開く';font-weight:400;font-size:11px;color:var(--fg3);margin-left:auto;}
+.set-details>summary::after{content:'開く';font-weight:400;font-size:12px;color:var(--fg3);margin-left:auto;}
 .set-details[open]>summary::after{content:'閉じる';}
 .set-details[open]>summary{margin-bottom:10px;}
 .set-row{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--rule);min-width:0;}
@@ -542,8 +540,37 @@ dialog.modal-overlay::backdrop{background:rgba(1,6,21,.65);}
 .set-row-sub{font-size:12px;color:var(--fg2);margin-top:2px;font-family:var(--font-num);overflow-wrap:anywhere;}
 .set-row-actions{display:flex;gap:6px;flex-shrink:0;}
 .set-row.selected{background:rgba(59,66,100,.35);border-radius:8px;padding:10px 8px;}
-.maker-filter-row{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;flex-wrap:nowrap;scrollbar-width:none;}
-.maker-filter-row::-webkit-scrollbar{display:none;}
+.maker-filter-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+.maker-filter-row .chip{min-height:44px;padding:0 12px;}
+.master-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;}
+.master-tabs .an-tab{padding:0 4px;justify-content:center;min-width:0;min-height:44px;}
+.kishu-search-row{margin-bottom:4px;}
+.stock-details{padding:2px 12px;margin-bottom:10px;}
+.stock-details>summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--fg);list-style:none;min-height:44px;display:flex;align-items:center;}
+.stock-details>summary::-webkit-details-marker{display:none;}
+.stock-details>summary::after{content:'開く';font-weight:400;font-size:12px;color:var(--fg3);margin-left:auto;}
+.stock-details[open]>summary{margin-bottom:10px;}
+.stock-details[open]>summary::after{content:'閉じる';}
+#tab-stock{padding-top:0;}
+.settle-month{border-top:1px solid var(--rule);}
+.settle-month>summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;font-size:14px;font-weight:600;color:var(--gold);}
+.settle-month>summary::-webkit-details-marker{display:none;}
+.settle-month>summary small{font-size:12px;color:var(--fg2);font-weight:500;margin-left:6px;}
+.settle-month>summary b{font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:17px;font-weight:var(--num-w,600);color:var(--fg);text-align:right;overflow-wrap:anywhere;}
+.settle-month-body{padding-bottom:2px;}
+.settle-detail{border-top:1px solid var(--rule);}
+.settle-detail>summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--fg2);}
+.settle-detail>summary::-webkit-details-marker{display:none;}
+.settle-detail>summary small{font-size:12px;margin-left:auto;overflow-wrap:anywhere;text-align:right;}
+.settle-detail>summary::before{content:'';flex:none;width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);}
+.settle-detail[open]>summary::before{transform:rotate(45deg);}
+.settle-due strong{font-size:14px;color:var(--gold);}
+#tab-master .an-card[id$="-form"]{scroll-margin-top:64px;}
+.settle-more-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:0 0 10px;}
+.settle-more-grid .detail-item{padding:8px 9px;}
+.settle-more-grid .detail-label{font-size:12px;}
+.settle-more-grid .detail-val{font-size:16px;}
+button.panel.event{width:100%;text-align:left;font:inherit;}
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
 #write-status{margin:0;position:fixed;inset:calc(12px + env(safe-area-inset-top)) auto auto 50%;transform:translateX(-50%);z-index:9999;width:max-content;max-width:90%;padding:10px 16px;border:1px solid currentColor;border-radius:10px;background:#09152c;color:#ffe1a0;pointer-events:none;font-size:14px;overflow-wrap:anywhere;text-align:center}
@@ -610,6 +637,7 @@ dialog.modal-overlay::backdrop{background:rgba(1,6,21,.65);}
       <div onclick="openSettlement()" id="home-pay-unpaid"><small>未払い報酬</small><b id="home-unpaid">—</b></div>
       <div onclick="openSettlement()" id="home-pay-claims"><small>未回収の請求</small><b id="home-claims">—</b></div>
     </div>
+    <button type="button" class="panel event" id="home-stock-link" onclick="switchTab('stock')" style="width:100%;text-align:left;"><span class="ev-label">貯玉</span><span class="ev-text" id="home-stock-summary">総貯玉 —</span><i>›</i></button>
     <div class="panel todaypanel" id="home-day-panel"></div>
     <div class="panel event" id="home-event" onclick="openTodayEvents()"></div>
   </div>
@@ -624,20 +652,14 @@ dialog.modal-overlay::backdrop{background:rgba(1,6,21,.65);}
       <small class="muted" id="records-sub"></small>
     </div>
     <div id="records-list-pane">
-      <div class="filter-section">
-        <div class="filter-row">
-          <div class="filter-label">打ち手</div>
-          <div class="filter-chips" id="uchi-filter"></div>
-        </div>
-        <div class="filter-row">
-          <div class="filter-label">期間</div>
-          <div class="filter-chips" id="month-filter"></div>
-        </div>
+      <div class="pick-row">
+        <select class="an-filter-select" id="month-filter" aria-label="期間" onchange="setRecordFilter('month',this.value)"></select>
+        <select class="an-filter-select" id="uchi-filter" aria-label="打ち手" onchange="setRecordFilter('uchi',this.value)"></select>
       </div>
-      <div class="summary" id="records-net-summary"><span>実取り分</span><strong id="sb-net">—</strong></div>
-      <div class="summary-bar" style="margin-top:8px;">
-        <div class="sb-item"><div class="sb-label">件数</div><div class="sb-val" id="sb-count">—</div></div>
+      <div class="summary-bar rec-summary" id="records-net-summary">
+        <div class="sb-item"><div class="sb-label">実取り分</div><div class="sb-val" id="sb-net">—</div></div>
         <div class="sb-item"><div class="sb-label">総収支</div><div class="sb-val" id="sb-total">—</div></div>
+        <div class="sb-item"><div class="sb-label">件数</div><div class="sb-val" id="sb-count">—</div></div>
         <div class="sb-item"><div class="sb-label">勝率</div><div class="sb-val" id="sb-winrate">—</div></div>
       </div>
       <div id="records-list"><div class="loading">読み込み中…</div></div>
@@ -657,86 +679,30 @@ dialog.modal-overlay::backdrop{background:rgba(1,6,21,.65);}
           <select class="an-filter-select" id="an-filter-uchi" onchange="onAnalysisFilterChange()"></select>
         </div>
       </div>
-      <div class="an-filter-summary" id="an-filter-summary"></div>
       <div id="analysis-brief"></div>
-      <div class="an-tabs">
-        <div class="an-tab active" onclick="switchAnTab('monthly')">月別</div>
-        <div class="an-tab" onclick="switchAnTab('kishu')">機種別</div>
-        <div class="an-tab" onclick="switchAnTab('uchi')">打ち手別</div>
-        <div class="an-tab" onclick="switchAnTab('overall')">総合</div>
-      </div>
-      <div class="an-section active" id="an-monthly"><div id="monthly-list"></div></div>
-      <div class="an-section" id="an-kishu"><div id="kishu-list"></div></div>
-      <div class="an-section" id="an-uchi"><div id="uchi-list"></div></div>
-      <div class="an-section" id="an-overall">
-        <div class="an-card">
-          <div class="an-card-title">機種別収支ランキング</div>
-          <div id="rank-kishu"></div>
-        </div>
-        <div class="an-card">
-          <div class="an-card-title">店別収支ランキング</div>
-          <div id="rank-shop"></div>
-        </div>
-        <div class="an-card">
-          <div class="an-card-title">機種別 平均期待時給</div>
-          <div id="rank-kitai-kishu"></div>
-        </div>
-        <div class="an-card">
-          <div class="an-card-title">店別 平均期待時給</div>
-          <div id="rank-kitai-shop"></div>
-        </div>
-        <div class="an-card">
-          <div class="an-card-title">運% 分布</div>
+      <details class="an-card an-more">
+        <summary>件数・時間・時給・運の分布</summary>
+        <div id="an-filter-summary"></div>
+        <div id="un-block">
+          <div class="an-card-title" style="margin:12px 0 8px;">運% 分布</div>
           <div id="un-summary" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px;"></div>
           <div class="un-dist" id="un-dist"></div>
-          <div style="display:flex;justify-content:space-between;margin-top:4px;">
-            <span style="font-size:11px;color:var(--fg3);font-family:var(--font-num);">0%</span>
-            <span style="font-size:11px;color:var(--fg3);font-family:var(--font-num);">100%</span>
-            <span style="font-size:11px;color:var(--fg3);font-family:var(--font-num);">200%+</span>
-          </div>
+          <div class="un-scale"><span>0%</span><span>100%</span><span>200%+</span></div>
         </div>
+      </details>
+      <div class="an-tabs an-five" role="group" aria-label="分け方">
+        <button type="button" class="an-tab active" data-an="month" onclick="switchAnTab('month')">月別</button>
+        <button type="button" class="an-tab" data-an="kishu" onclick="switchAnTab('kishu')">機種別</button>
+        <button type="button" class="an-tab" data-an="shop" onclick="switchAnTab('shop')">店別</button>
+        <button type="button" class="an-tab" data-an="uchi" onclick="switchAnTab('uchi')">打ち手別</button>
+        <button type="button" class="an-tab" data-an="day" onclick="switchAnTab('day')">日別</button>
       </div>
-    </div>
-  </div>
-
-  <!-- 貯玉タブ -->
-  <div class="tab-content" id="tab-stock">
-    <div class="hero">
-      <div class="hero-label" id="stock-hero-label">総貯玉</div>
-      <div class="amount" id="stock-total">—<small>玉</small></div>
-      <p class="hint" style="margin-top:2px;">換金見込み（手数料引き後）<b class="num pos" id="stock-estimate" style="margin-left:6px;font-size:16px;">—</b></p>
-    </div>
-    <div class="tools">
-      <div class="switch" id="stock-group-seg">
-        <button type="button" id="stock-group-shop" aria-pressed="true" onclick="stockSetGroup('shop')">店別</button>
-        <button type="button" id="stock-group-person" aria-pressed="false" onclick="stockSetGroup('person')">人別</button>
+      <div class="an-card">
+        <label class="an-sort" id="an-sort-row" hidden>並べる順
+          <select class="an-filter-select" id="an-sort" onchange="setAnalysisSort(this.value)"><option value="net">実取り分</option><option value="kitai">期待時給</option><option value="count">件数</option></select>
+        </label>
+        <div id="an-groups"></div>
       </div>
-      <label><input type="checkbox" id="stock-hide-zero" checked onchange="stockSetHideZero(this.checked)">残高ゼロを隠す</label>
-    </div>
-    <div class="filters" id="stock-filters"></div>
-    <div id="stock-warning"></div>
-    <div id="stock-balances"><div class="loading">読み込み中…</div></div>
-    <div class="hint" id="stock-estimate-hint">換金見込みはカードごとに500円単位で試算</div>
-    <div class="stock-card">
-      <div class="stock-section-title">
-        <h2 id="stock-form-title">貯玉を記録</h2>
-        <button class="event-add-btn" id="stock-reload-btn" onclick="stockReload()">更新</button>
-      </div>
-      <div class="stock-help">新規カードの登録、移動、棚卸し、手動増減、履歴の修正に使います。カードをタップすると履歴と操作を開けます。</div>
-      <div class="stock-form-grid">
-        <div class="stock-field"><label class="stock-label" for="stock-date">日付</label><input class="set-input" id="stock-date" type="date"></div>
-        <div class="stock-field"><label class="stock-label" for="stock-type">操作</label><select class="set-input" id="stock-type" onchange="stockUpdateForm()"><option value="換金">換金</option><option value="移動">移動</option><option value="棚卸し">棚卸し</option><option value="手動">手動増減</option></select></div>
-        <div class="stock-field"><label class="stock-label" for="stock-shop">店</label><select class="set-input" id="stock-shop" onchange="stockUpdateCards()"></select></div>
-        <div class="stock-field"><label class="stock-label" for="stock-card">カード</label><input class="set-input" id="stock-card" list="stock-card-options" maxlength="80" placeholder="選択または新規入力"><datalist id="stock-card-options"></datalist></div>
-        <div class="stock-field" id="stock-to-field" hidden><label class="stock-label" for="stock-to-card">移動先カード</label><input class="set-input" id="stock-to-card" list="stock-card-options" maxlength="80" placeholder="選択または新規入力"></div>
-        <div class="stock-field" id="stock-amount-field"><label class="stock-label" for="stock-amount">換金額（円）</label><input class="set-input" id="stock-amount" type="number" min="500" step="500" oninput="stockUpdatePreview()"></div>
-        <div class="stock-field" id="stock-balls-field" hidden><label class="stock-label" for="stock-balls">玉数（移動は正数、手動は±）</label><input class="set-input" id="stock-balls" type="number" step="1"></div>
-        <div class="stock-field" id="stock-actual-field" hidden><label class="stock-label" for="stock-actual">実残高（玉）</label><input class="set-input" id="stock-actual" type="number" step="1"></div>
-        <div class="stock-field full"><label class="stock-label" for="stock-memo">メモ</label><input class="set-input" id="stock-memo" type="text" maxlength="500"></div>
-      </div>
-      <div class="stock-preview" id="stock-preview"></div>
-      <div class="stock-error" id="stock-error"></div>
-      <div class="stock-form-actions"><button class="set-btn-save" id="stock-save" onclick="stockSubmit()">確認して記録</button><button class="set-btn-cancel" onclick="stockResetForm()">クリア</button></div>
     </div>
   </div>
 
@@ -747,30 +713,181 @@ dialog.modal-overlay::backdrop{background:rgba(1,6,21,.65);}
       <button class="event-mode-btn" id="event-mode-slot" onclick="setEventMode('slot')">スロット</button>
     </div>
     <div class="event-warning" id="event-warning" style="display:none;">イベント情報の更新が止まっている可能性があります</div>
-    <div class="an-card">
+    <div class="switch event-view" id="event-view-seg">
+      <button type="button" id="event-view-day" aria-pressed="true" onclick="setEventView('day')">日ごと</button>
+      <button type="button" id="event-view-shop" aria-pressed="false" onclick="setEventView('shop')">登録した店の予定</button>
+    </div>
+    <div class="an-card" id="event-cal-card">
       <div class="event-toolbar">
-        <div class="period" style="display:flex;align-items:center;flex:1;min-width:0;">
-          <button class="pick" onclick="eventCalPrev()" aria-label="前の月"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-          <b id="event-cal-title" style="color:var(--gold);font-size:15px;">イベント</b>
-          <button class="pick" onclick="eventCalNext()" aria-label="次の月"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-        </div>
-        <div class="event-toolbar-actions">
-          <button class="event-add-btn" id="event-reload-btn" onclick="reloadEventData()">更新</button>
-          <button class="event-add-btn" onclick="openEventModal()">＋追加</button>
-        </div>
+        <button type="button" class="pick" onclick="moveEventRange(-1)" aria-label="前へ"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <b id="event-cal-title">—</b>
+        <button type="button" class="pick" onclick="moveEventRange(1)" aria-label="次へ"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+        <button type="button" class="event-add-btn" id="event-range-btn" onclick="toggleEventRange()">月で見る</button>
       </div>
-      <div class="event-filter-row" id="event-period-filter"></div>
-      <div class="event-cal-grid">
-        <div class="dow sun">日</div><div class="dow">月</div><div class="dow">火</div><div class="dow">水</div><div class="dow">木</div><div class="dow">金</div><div class="dow sat">土</div>
-      </div>
-      <div class="event-cal-grid" id="event-cal-body"></div>
+      <div class="event-week" id="event-cal-body"></div>
     </div>
     <div class="an-card" id="event-day-panel"></div>
-    <div class="an-card" id="event-list-panel"></div>
+    <div class="event-foot">
+      <button type="button" class="event-add-btn" onclick="openEventModal()">＋ 自分で追加</button>
+      <button type="button" class="event-add-btn" id="event-reload-btn" onclick="reloadEventData()">更新</button>
+    </div>
   </div>
 
-  <!-- 精算タブ -->
+  <!-- マスタタブ（機種・店・打ち手・イベント） -->
+  <div class="tab-content" id="tab-master">
+    <div class="an-tabs master-tabs">
+      <button type="button" class="an-tab active" data-set-tab="kishu" onclick="switchSetTab('kishu')">機種</button>
+      <button type="button" class="an-tab" data-set-tab="shop" onclick="switchSetTab('shop')">店</button>
+      <button type="button" class="an-tab" data-set-tab="uchi" onclick="switchSetTab('uchi')">打ち手</button>
+      <button type="button" class="an-tab" data-set-tab="event-note" onclick="switchSetTab('event-note')">イベント</button>
+    </div>
+    <div class="an-section active" id="set-kishu">
+      <div class="an-card kishu-search-row">
+        <input class="set-input" id="set-kishu-search" type="search" placeholder="機種名で探す" aria-label="機種名で探す" oninput="onKishuSearch(this.value)">
+        <div id="set-kishu-maker-filter" class="maker-filter-row" role="group" aria-label="メーカー（複数選べる）"></div>
+      </div>
+      <div class="an-card" id="set-kishu-form" hidden oninput="document.getElementById('kishu-save-status').textContent=''">
+        <div class="an-card-title" id="set-kishu-form-title">新規追加</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+          <div>
+            <div class="detail-label">機種名</div>
+            <input class="set-input" id="kishu-name" type="text" placeholder="機種名" style="width:100%;">
+          </div>
+          <div>
+            <div class="detail-label">メーカー</div>
+            <select class="set-input" id="kishu-maker" style="width:100%;">
+              <option value="">未設定</option>
+              <option value="SANKYO">SANKYO</option>
+              <option value="京楽">京楽</option>
+              <option value="ニューギン">ニューギン</option>
+              <option value="SANYO">SANYO</option>
+              <option value="平和">平和</option>
+              <option value="サミー">サミー</option>
+              <option value="SanseiR&D">Sansei</option>
+              <option value="DAIICHI">DAIICHI</option>
+              <option value="藤商事">藤商事</option>
+              <option value="大都技研">大都技研</option>
+              <option value="その他">その他</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px;">
+          <div><div class="detail-label">平均出玉</div><input class="set-input" id="kishu-heikin" type="number" placeholder="0"></div>
+          <div><div class="detail-label">トータル</div><input class="set-input" id="kishu-total" type="number" placeholder="0"></div>
+          <div><div class="detail-label">トータル1R</div><input class="set-input" id="kishu-total1r" type="number" placeholder="0"></div>
+          <div><div class="detail-label">時間効率</div><input class="set-input" id="kishu-jikan" type="number" placeholder="0"></div>
+          <div><div class="detail-label">初当たり</div><input class="set-input" id="kishu-hatsua" type="number" placeholder="0"></div>
+          <div><div class="detail-label">平均連</div><input class="set-input" id="kishu-heiren" type="number" placeholder="0"></div>
+        </div>
+        <div class="detail-sub" id="kishu-jisoku-actual" style="margin-bottom:10px;" hidden></div>
+        <div class="an-card-title" style="margin-bottom:6px;">ラウンド別出玉</div>
+        <div id="kishu-rounds-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px;"></div>
+        <div style="display:flex;gap:8px;">
+          <button class="set-btn-save" id="kishu-save" onclick="saveKishu()">保存</button>
+          <button class="set-btn-cancel" onclick="cancelSetEdit('kishu')">キャンセル</button>
+        </div>
+        <div id="kishu-save-status" role="status" style="font-size:14px;overflow-wrap:anywhere"></div>
+      </div>
+      <div class="an-card" id="set-kishu-list"></div>
+    </div>
+    <div class="an-section" id="set-shop">
+      <div class="an-card" id="set-shop-form" hidden>
+        <div class="an-card-title" id="set-shop-form-title">新規追加</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+          <div>
+            <div class="detail-label">店名</div>
+            <input class="set-input" id="shop-name" type="text" placeholder="店名">
+          </div>
+          <div>
+            <div class="detail-label">換金率（玉/100円）</div>
+            <input class="set-input" id="shop-kokan" type="number" oninput="showRealRate()" step="any" placeholder="28">
+            <label class="detail-label" for="shop-fee">交換所手数料</label>
+            <select id="shop-fee" class="set-input" onchange="showRealRate()"><option value="0">0%</option><option value="2">2%</option></select>
+            <div id="shop-effective" class="set-row-sub"></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="set-btn-save" id="shop-save" onclick="saveShop()">保存</button>
+          <button class="set-btn-cancel" onclick="cancelSetEdit('shop')">キャンセル</button>
+        </div>
+      </div>
+      <div class="an-card" id="set-shop-list"></div>
+    </div>
+    <div class="an-section" id="set-uchi">
+      <div class="an-card" id="set-uchi-form" hidden>
+        <div class="an-card-title" id="set-uchi-form-title">新規追加</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+          <div>
+            <div class="detail-label">名前</div>
+            <input class="set-input" id="uchi-name" type="text" placeholder="打ち手名">
+          </div>
+          <div>
+            <div class="detail-label">タイプ</div>
+            <select class="set-input" id="uchi-type">
+              <option value="自分">自分</option>
+              <option value="代打ち">代打ち</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="set-btn-save" id="uchi-save" onclick="saveUchi()">保存</button>
+          <button class="set-btn-cancel" onclick="cancelSetEdit('uchi')">キャンセル</button>
+        </div>
+      </div>
+      <div class="an-card" id="set-uchi-list"></div>
+    </div>
+    <div class="an-section" id="set-event-note">
+      <div class="an-card">
+        <div class="an-card-title">イベントメモ</div>
+        <div class="detail-sub" style="margin-bottom:12px;">events.json のイベント名一覧に対して説明テキストを保存します</div>
+        <div id="set-event-note-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 精算タブ（貯玉のまとめと詳細＋精算一覧） -->
   <div class="tab-content" id="tab-settle">
+    <div class="dues stock-summary" id="stock-summary">
+      <div><small id="stock-hero-label">総貯玉</small><b id="stock-total">—<small>玉</small></b></div>
+      <div><small>換金見込み（手数料引き後）</small><b id="stock-estimate">—</b></div>
+    </div>
+    <details class="set-details stock-details" id="stock-details" ontoggle="stockDetailsToggle(this.open)">
+      <summary>店・カード別、換金、貯玉の記録</summary>
+      <div id="tab-stock">
+        <div class="tools">
+          <div class="switch" id="stock-group-seg">
+            <button type="button" id="stock-group-shop" aria-pressed="true" onclick="stockSetGroup('shop')">店別</button>
+            <button type="button" id="stock-group-person" aria-pressed="false" onclick="stockSetGroup('person')">人別</button>
+          </div>
+          <label><input type="checkbox" id="stock-hide-zero" checked onchange="stockSetHideZero(this.checked)">残高ゼロを隠す</label>
+        </div>
+        <div class="filters" id="stock-filters"></div>
+        <div id="stock-warning"></div>
+        <div id="stock-balances"><div class="loading">読み込み中…</div></div>
+        <div class="hint" id="stock-estimate-hint">換金見込みはカードごとに500円単位で試算</div>
+        <div class="stock-card">
+          <div class="stock-section-title">
+            <h2 id="stock-form-title">貯玉を記録</h2>
+            <button class="event-add-btn" id="stock-reload-btn" onclick="stockReload()">更新</button>
+          </div>
+          <div class="stock-help">新規カードの登録、移動、棚卸し、手動増減、履歴の修正に使います。カードをタップすると履歴と操作を開けます。</div>
+          <div class="stock-form-grid">
+            <div class="stock-field"><label class="stock-label" for="stock-date">日付</label><input class="set-input" id="stock-date" type="date"></div>
+            <div class="stock-field"><label class="stock-label" for="stock-type">操作</label><select class="set-input" id="stock-type" onchange="stockUpdateForm()"><option value="換金">換金</option><option value="移動">移動</option><option value="棚卸し">棚卸し</option><option value="手動">手動増減</option></select></div>
+            <div class="stock-field"><label class="stock-label" for="stock-shop">店</label><select class="set-input" id="stock-shop" onchange="stockUpdateCards()"></select></div>
+            <div class="stock-field"><label class="stock-label" for="stock-card">カード</label><input class="set-input" id="stock-card" list="stock-card-options" maxlength="80" placeholder="選択または新規入力"><datalist id="stock-card-options"></datalist></div>
+            <div class="stock-field" id="stock-to-field" hidden><label class="stock-label" for="stock-to-card">移動先カード</label><input class="set-input" id="stock-to-card" list="stock-card-options" maxlength="80" placeholder="選択または新規入力"></div>
+            <div class="stock-field" id="stock-amount-field"><label class="stock-label" for="stock-amount">換金額（円）</label><input class="set-input" id="stock-amount" type="number" min="500" step="500" oninput="stockUpdatePreview()"></div>
+            <div class="stock-field" id="stock-balls-field" hidden><label class="stock-label" for="stock-balls">玉数（移動は正数、手動は±）</label><input class="set-input" id="stock-balls" type="number" step="1"></div>
+            <div class="stock-field" id="stock-actual-field" hidden><label class="stock-label" for="stock-actual">実残高（玉）</label><input class="set-input" id="stock-actual" type="number" step="1"></div>
+            <div class="stock-field full"><label class="stock-label" for="stock-memo">メモ</label><input class="set-input" id="stock-memo" type="text" maxlength="500"></div>
+          </div>
+          <div class="stock-preview" id="stock-preview"></div>
+          <div class="stock-error" id="stock-error"></div>
+          <div class="stock-form-actions"><button class="set-btn-save" id="stock-save" onclick="stockSubmit()">確認して記録</button><button class="set-btn-cancel" onclick="stockResetForm()">クリア</button></div>
+        </div>
+      </div>
+    </details>
     <div class="dues">
       <div><small>未払い報酬</small><b id="settle-unpaid">—</b></div>
       <div><small>未回収の請求</small><b id="settle-claims-total">—</b></div>
@@ -788,7 +905,7 @@ dialog.modal-overlay::backdrop{background:rgba(1,6,21,.65);}
     <div class="hint">報酬と請求は相殺せず、別々に管理します</div>
   </div>
 
-  <!-- 設定（報酬履歴・自動確定・再確定・画面・マスタ編集） -->
+  <!-- 設定（自動確定・再確定・画面） -->
   <div class="settings-overlay" id="tab-hoshu">
     <div class="settings-inner">
       <div class="settings-head">
@@ -796,20 +913,6 @@ dialog.modal-overlay::backdrop{background:rgba(1,6,21,.65);}
           <h2>設定</h2>
           <button class="close" aria-label="閉じる" onclick="closeSettings()">×</button>
         </div>
-      </div>
-      <div class="an-card">
-        <div class="an-card-title">報酬履歴</div>
-        <div class="an-filter-section">
-          <div class="an-filter-field">
-            <label class="an-filter-label" for="rh-filter-month">月</label>
-            <select class="an-filter-select" id="rh-filter-month" onchange="onRewardHistoryFilterChange()"></select>
-          </div>
-          <div class="an-filter-field">
-            <label class="an-filter-label" for="rh-filter-uchi">打ち手</label>
-            <select class="an-filter-select" id="rh-filter-uchi" onchange="onRewardHistoryFilterChange()"></select>
-          </div>
-        </div>
-        <div id="reward-history-list"></div>
       </div>
       <div class="an-card">
         <div class="an-card-title">自動確定</div>
@@ -834,114 +937,6 @@ dialog.modal-overlay::backdrop{background:rgba(1,6,21,.65);}
         </div>
         <div style="font-size:12px;color:var(--fg2);margin-top:8px;">見た目2は背景を暗くします。書体は見た目1で変更できます。</div>
       </div>
-      <details class="set-details">
-        <summary>マスタ編集（店・機種・打ち手・イベント説明）</summary>
-        <div class="an-tabs">
-          <div class="an-tab active" onclick="switchSetTab('shop')">店</div>
-          <div class="an-tab" onclick="switchSetTab('kishu')">機種</div>
-          <div class="an-tab" onclick="switchSetTab('uchi')">打ち手</div>
-          <div class="an-tab" onclick="switchSetTab('event-note')">イベント</div>
-        </div>
-        <div class="an-section active" id="set-shop">
-          <div class="an-card" id="set-shop-form">
-            <div class="an-card-title" id="set-shop-form-title">新規追加</div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
-              <div>
-                <div class="detail-label">店名</div>
-                <input class="set-input" id="shop-name" type="text" placeholder="店名">
-              </div>
-              <div>
-                <div class="detail-label">換金率（玉/100円）</div>
-                <input class="set-input" id="shop-kokan" type="number" oninput="showRealRate()" step="any" placeholder="28">
-                <label class="detail-label" for="shop-fee">交換所手数料</label>
-                <select id="shop-fee" class="set-input" onchange="showRealRate()"><option value="0">0%</option><option value="2">2%</option></select>
-                <div id="shop-effective" class="set-row-sub"></div>
-              </div>
-            </div>
-            <div style="display:flex;gap:8px;">
-              <button class="set-btn-save" id="shop-save" onclick="saveShop()">保存</button>
-              <button class="set-btn-cancel" onclick="cancelSetEdit('shop')">キャンセル</button>
-            </div>
-          </div>
-          <div class="an-card" id="set-shop-list"></div>
-        </div>
-        <div class="an-section" id="set-kishu">
-          <div class="an-card" id="set-kishu-form" oninput="document.getElementById('kishu-save-status').textContent=''">
-            <div class="an-card-title" id="set-kishu-form-title">新規追加</div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
-              <div>
-                <div class="detail-label">機種名</div>
-                <input class="set-input" id="kishu-name" type="text" placeholder="機種名" style="width:100%;">
-              </div>
-              <div>
-                <div class="detail-label">メーカー</div>
-                <select class="set-input" id="kishu-maker" style="width:100%;">
-                  <option value="">未設定</option>
-                  <option value="SANKYO">SANKYO</option>
-                  <option value="京楽">京楽</option>
-                  <option value="ニューギン">ニューギン</option>
-                  <option value="SANYO">SANYO</option>
-                  <option value="平和">平和</option>
-                  <option value="サミー">サミー</option>
-                  <option value="SanseiR&D">SanseiR&D</option>
-                  <option value="DAIICHI">DAIICHI</option>
-                  <option value="藤商事">藤商事</option>
-                  <option value="大都技研">大都技研</option>
-                  <option value="その他">その他</option>
-                </select>
-              </div>
-            </div>
-            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px;">
-              <div><div class="detail-label">平均出玉</div><input class="set-input" id="kishu-heikin" type="number" placeholder="0"></div>
-              <div><div class="detail-label">トータル</div><input class="set-input" id="kishu-total" type="number" placeholder="0"></div>
-              <div><div class="detail-label">トータル1R</div><input class="set-input" id="kishu-total1r" type="number" placeholder="0"></div>
-              <div><div class="detail-label">時間効率</div><input class="set-input" id="kishu-jikan" type="number" placeholder="0"></div>
-              <div><div class="detail-label">初当たり</div><input class="set-input" id="kishu-hatsua" type="number" placeholder="0"></div>
-              <div><div class="detail-label">平均連</div><input class="set-input" id="kishu-heiren" type="number" placeholder="0"></div>
-            </div>
-            <div class="detail-sub" id="kishu-jisoku-actual" style="margin-bottom:10px;" hidden></div>
-            <div class="an-card-title" style="margin-bottom:6px;">ラウンド別出玉</div>
-            <div id="kishu-rounds-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px;"></div>
-            <div style="display:flex;gap:8px;">
-              <button class="set-btn-save" id="kishu-save" onclick="saveKishu()">保存</button>
-              <button class="set-btn-cancel" onclick="cancelSetEdit('kishu')">キャンセル</button>
-            </div>
-            <div id="kishu-save-status" role="status" style="font-size:14px;overflow-wrap:anywhere"></div>
-          </div>
-          <div id="set-kishu-maker-filter" style="margin-bottom:6px;"></div>
-          <div class="an-card" id="set-kishu-list"></div>
-        </div>
-        <div class="an-section" id="set-uchi">
-          <div class="an-card" id="set-uchi-form">
-            <div class="an-card-title" id="set-uchi-form-title">新規追加</div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
-              <div>
-                <div class="detail-label">名前</div>
-                <input class="set-input" id="uchi-name" type="text" placeholder="打ち手名">
-              </div>
-              <div>
-                <div class="detail-label">タイプ</div>
-                <select class="set-input" id="uchi-type">
-                  <option value="自分">自分</option>
-                  <option value="代打ち">代打ち</option>
-                </select>
-              </div>
-            </div>
-            <div style="display:flex;gap:8px;">
-              <button class="set-btn-save" id="uchi-save" onclick="saveUchi()">保存</button>
-              <button class="set-btn-cancel" onclick="cancelSetEdit('uchi')">キャンセル</button>
-            </div>
-          </div>
-          <div class="an-card" id="set-uchi-list"></div>
-        </div>
-        <div class="an-section" id="set-event-note">
-          <div class="an-card">
-            <div class="an-card-title">イベントメモ</div>
-            <div class="detail-sub" style="margin-bottom:12px;">events.json のイベント名一覧に対して説明テキストを保存します</div>
-            <div id="set-event-note-list"></div>
-          </div>
-        </div>
-      </details>
     </div>
   </div>
 </div>
@@ -949,9 +944,9 @@ dialog.modal-overlay::backdrop{background:rgba(1,6,21,.65);}
 <div class="bottom-nav">
   <button class="nav-btn active" id="nav-home" onclick="switchTab('home')"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5"/><path d="M6.5 10.5V19h11v-8.5"/></svg><div>ホーム</div></button>
   <button class="nav-btn" id="nav-records" onclick="switchTab('records')"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h4"/></svg><div>記録</div></button>
-  <button class="nav-btn" id="nav-stock" onclick="switchTab('stock')"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7q9 8 18 0Q12-1 3 7v10q9 8 18 0V7M3 12q9 8 18 0"/></svg><div>貯玉</div></button>
-  <button class="nav-btn" id="nav-events" onclick="switchTab('events')"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v15H3zM7 3v5M17 3v5M3 11h18M8 15h2M14 15h2"/></svg><div>イベント</div></button>
   <button class="nav-btn" id="nav-settle" onclick="switchTab('settle')"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v13H3zM3 7l14-4v4M21 12h-7v4h7M16 14h.2"/></svg><div>精算</div></button>
+  <button class="nav-btn" id="nav-events" onclick="switchTab('events')"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v15H3zM7 3v5M17 3v5M3 11h18M8 15h2M14 15h2"/></svg><div>イベント</div></button>
+  <button class="nav-btn" id="nav-master" onclick="switchTab('master')"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="10" cy="17" r="1.6"/></svg><div>マスタ</div></button>
 </div>
 
 <dialog class="app-sheet" id="appSheet"></dialog>
@@ -1078,13 +1073,6 @@ async function gasFetch(url, options = {}) {
   return res;
 }
 
-const EVENT_PERIODS = [
-  { key: 'upcoming', label: '明日以降' },
-  { key: 'thisWeek', label: '今週' },
-  { key: 'nextWeek', label: '来週' },
-  { key: 'thisMonth', label: '今月' },
-  { key: 'all', label: 'すべて' },
-];
 let AUTO_EVENTS = [];
 let MANUAL_EVENTS = [];
 let EVENTS_ALL = [];
@@ -1097,9 +1085,8 @@ let AUTO_EVENT_UPDATED_AT = '';
 // パチンコ/スロットの表示切り替え（既定はパチンコ。localStorageに保存）
 const EVENT_MODE_KEY = 'eventMode';
 let eventMode = readEventMode();
-let eventPeriod = 'upcoming';
-let eventYear = new Date().getFullYear();
-let eventMonth = new Date().getMonth();
+let eventView = 'day';      // day＝日ごと / shop＝登録した店の予定
+let eventMonthView = false; // 日の選び方：false＝1週間 / true＝5週間
 let selectedEventDate = todayStr();
 
 function todayStr() {
@@ -1253,11 +1240,6 @@ function setEventMode(mode) {
   saveEventMode(eventMode);
   renderEventsTab();
 }
-function toggleEventPledge(el) {
-  // 省略はCSSの -webkit-line-clamp で行い、ここでは開閉だけ切り替える
-  if (!el) return;
-  el.classList.toggle('expanded');
-}
 // 重複を除きつつ順序を保つ
 function dedupeEventListKeepOrder(list) {
   const seen = new Set();
@@ -1304,10 +1286,6 @@ function orderEventList(list) {
 function getStoreInfoFor(dateStr, store) {
   return AUTO_EVENTS.filter(item => isEventInfoKind(item.kind) && item.date === dateStr && item.store === store);
 }
-function renderStoreInfoLine(item) {
-  const note = item.note ? ('：' + escapeHtml(item.note)) : '';
-  return `<div class="event-store-info"><b>${escapeHtml(item.kind)}</b>${note}</div>`;
-}
 function dedupeEvents(list) {
   const map = new Map();
   list.forEach(item => {
@@ -1331,55 +1309,61 @@ function classifyEvent(eventName, sourceType) {
   if (eventName.includes('スロパチ') && (eventName.includes('(黒)') || eventName.includes('(オレンジ)') || eventName.includes('スロパチステーション来店取材'))) return 'purple';
   return 'gray';
 }
-function rangeForPeriod(periodKey) {
-  const today = new Date();
-  const dayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-  const day = dayStart.getDay();
-  const mondayOffset = day === 0 ? -6 : 1 - day;
-  const weekStart = new Date(dayStart);
-  weekStart.setDate(dayStart.getDate() + mondayOffset);
-  const nextWeekStart = new Date(weekStart);
-  nextWeekStart.setDate(weekStart.getDate() + 7);
-  const thisMonthStart = new Date(dayStart.getFullYear(), dayStart.getMonth(), 1);
-  const nextMonthStart = new Date(dayStart.getFullYear(), dayStart.getMonth() + 1, 1);
-  if (periodKey === 'thisWeek') return { start: weekStart, end: nextWeekStart };
-  if (periodKey === 'nextWeek') {
-    const end = new Date(nextWeekStart);
-    end.setDate(nextWeekStart.getDate() + 7);
-    return { start: nextWeekStart, end };
-  }
-  if (periodKey === 'thisMonth') return { start: thisMonthStart, end: nextMonthStart };
-  return null;
-}
-function eventMatchesPeriod(item) {
-  const range = rangeForPeriod(eventPeriod);
-  if (!range) return true;
-  const value = new Date(item.date + 'T00:00:00');
-  return value >= range.start && value < range.end;
-}
 function getDayEvents(dateStr) {
   return orderEventList(getEventVisibleList().filter(item => item.date === dateStr));
 }
-function getFilteredListEvents() {
-  if (eventPeriod === 'upcoming') {
-    const today = todayStr();
-    // 日付を優先し、同じ日の中では判定済みを先にする。
-    return orderEventList(getEventVisibleList().filter(item => item.date > today))
-      .sort((a, b) => a.date.localeCompare(b.date));
-  }
-  return orderEventList(getEventVisibleList().filter(eventMatchesPeriod));
+// ==== イベントを店ごとにまとめる（純関数）ここから ====
+// 店名の表記をそろえる（全角半角・空白・中黒・記号・店の字の違いを吸収）
+function normalizeStoreName(name) {
+  return String(name || '').normalize('NFKC').toLowerCase()
+    .replace(/アロー/g, 'arrow').replace(/べ(?=ラジオ)/g, 'ベ')
+    .replace(/[\s・+&~～'’\-_.!！]/g, '').replace(/店/g, '');
 }
-function getEventCountMap() {
-  const map = {};
-  // 店の情報（旧イベント日など）は含めない＝カレンダーの件数に数えない
-  getEventVisibleList().forEach(item => {
-    if (!item.date) return;
-    if (!map[item.date]) map[item.date] = { count: 0, manualOnly: true };
-    map[item.date].count += 1;
-    if (item.source !== 'manual') map[item.date].manualOnly = false;
+// 登録名は「美原」「羽曳野123」のような略称なので、文字の種類で区切った全部が含まれれば同じ店とみなす
+function storeNameParts(name) {
+  return normalizeStoreName(name).match(/[0-9]+|[a-z]+|[ァ-ヶー]+|[^0-9a-zァ-ヶー]+/g) || [];
+}
+function isSameStore(registered, store) {
+  const parts = storeNameParts(registered);
+  if (parts.join('').length < 2) return false;
+  const target = normalizeStoreName(store);
+  return parts.every(part => target.includes(part));
+}
+function isRegisteredStore(store, shops) {
+  return (Array.isArray(shops) ? shops : []).some(shop => isSameStore(shop && shop.name, store));
+}
+// 1日分のイベントを店ごとに1つへ。登録した店→自分で追加→ほか→未判定だけの店 の順に使う
+function groupEventsByStore(list, shops) {
+  const map = new Map();
+  (Array.isArray(list) ? list : []).forEach(item => {
+    if (!item || isEventInfoKind(item.kind)) return;
+    if (!map.has(item.store)) map.set(item.store, { store: item.store, area: '', items: [] });
+    const group = map.get(item.store);
+    group.items.push(item);
+    if (!group.area && item.area) group.area = item.area;
   });
-  return map;
+  return [...map.values()].map(group => Object.assign(group, {
+    registered: isRegisteredStore(group.store, shops),
+    manual: group.items.some(item => item.source === 'manual'),
+    unjudged: group.items.every(item => item.unjudged),
+  })).sort((a, b) => Number(b.manual) - Number(a.manual));
 }
+function shiftDate(dateStr, days) {
+  const [y, m, d] = String(dateStr).split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
+}
+function dayOfWeek(dateStr) {
+  return new Date(dateStr + 'T00:00:00Z').getUTCDay();
+}
+// 選んだ日を含む表示範囲。1週間は今日から7日ずつ、月表示は今週の日曜から5週間ずつ
+function eventRangeDays(selected, today, monthView) {
+  const size = monthView ? 35 : 7;
+  const base = monthView ? shiftDate(today, -dayOfWeek(today)) : today;
+  const diff = Math.round((Date.parse(selected) - Date.parse(base)) / 864e5);
+  const start = shiftDate(base, Math.floor(diff / size) * size);
+  return Array.from({ length: size }, (_, i) => shiftDate(start, i));
+}
+// ==== イベントを店ごとにまとめる（純関数）ここまで ====
 async function fetchAutoEvents() {
   // 本番: GASのgetAutoEvents（自動イベント＋取材判定＋収集状態）
   let gasStatus = [];
@@ -1464,15 +1448,15 @@ function applyEventCache(rec) {
 // 選択日が0件でも別の日へ移動せず、そのまま再描画する。
 function afterEventsLoaded() {
   tabDirty.events = true;
-  tabDirty.hoshu = true;
+  tabDirty.master = true;
   tabDirty.home = true;
   if (currentTab === 'events') {
     renderEventsTab();
     tabDirty.events = false;
   }
-  if (currentTab === 'hoshu') {
-    renderHoshuTab();
-    tabDirty.hoshu = false;
+  if (currentTab === 'master') {
+    renderSetting();
+    tabDirty.master = false;
   }
   if (currentTab === 'home') { renderHome(); tabDirty.home = false; }
 }
@@ -1630,14 +1614,13 @@ function renderUpdatedLabel() {
   const el = document.getElementById('header-updated');
   if (!el) return;
   const at = formatUpdatedAt(storedFetchedAt(CACHE_KEY));
-  el.textContent = at ? '最終更新 ' + at : '';
+  el.textContent = at ? '更新 ' + at : '';
 }
 // 現在表示中のメインタブを追跡（初期値はホーム）
 let currentTab = 'home';
 
 // タブごとに「要再描画」フラグを管理（データ更新時にセット）
-// 旧マスタは報酬・設定タブ（hoshu）へ統合したため master は無い
-const tabDirty = { home: true, analysis: true, records: true, events: true, hoshu: true, settle: true };
+const tabDirty = { home: true, analysis: true, records: true, events: true, master: true, settle: true };
 
 // データ適用：グローバル変数を更新し、現在のタブのみ再描画
 function applyData(data) {
@@ -1661,8 +1644,8 @@ function renderCurrentTab() {
   }
   if (currentTab === 'analysis') { renderAnalysis(); tabDirty.analysis = false; }
   if (currentTab === 'events')   { renderEventsTab(); tabDirty.events  = false; }
+  if (currentTab === 'master')   { renderSetting();   tabDirty.master  = false; }
   if (currentTab === 'settle')   { renderSettle();   tabDirty.settle   = false; }
-  if (currentTab === 'hoshu')    { renderHoshuTab(); tabDirty.hoshu    = false; }
 }
 
 // スケルトンUIを表示（キャッシュなし時の初回ロード用）
@@ -1739,43 +1722,40 @@ function setRecordsMode(mode) {
   const anBtn = document.getElementById('records-mode-analysis');
   if (listBtn) listBtn.setAttribute('aria-pressed', String(recordsMode === 'list'));
   if (anBtn) anBtn.setAttribute('aria-pressed', String(recordsMode === 'analysis'));
+  const sub = document.getElementById('records-sub');
+  if (sub) sub.hidden = recordsMode === 'analysis'; // 件数は記録側の絞り込みなので分析では出さない
   if (recordsMode === 'analysis') { renderAnalysis(); tabDirty.analysis = false; }
   else { render(); tabDirty.records = false; }
 }
 
 function buildFilters() {
-  const uchis  = ['all', ...new Set(ALL_RECORDS.map(r => r.uchi).filter(Boolean))];
-  const months = ['all', ...new Set(ALL_RECORDS.map(r => r.date ? r.date.slice(0,7) : '').filter(Boolean))];
-  const uBar = document.getElementById('uchi-filter');
-  const mBar = document.getElementById('month-filter');
-  uBar.innerHTML = '';
-  mBar.innerHTML = '';
-  uchis.forEach(u => {
-    const c = makeChip(u === 'all' ? 'すべて' : u, u === filterUchi, () => {
-      filterUchi = u; buildFilters(); showCount = PAGE_SIZE;
-      tabDirty.records = false; render(); // フィルター変更→即時描画
-    });
-    uBar.appendChild(c);
-  });
-  months.forEach(m => {
-    const c = makeChip(m === 'all' ? 'すべて' : m.replace('-','年')+'月', m === filterMonth, () => {
-      filterMonth = m; buildFilters(); showCount = PAGE_SIZE;
-      tabDirty.records = false; render(); // フィルター変更→即時描画
-    });
-    c.dataset.val = m;
-    mBar.appendChild(c);
-  });
-  // 分析・報酬履歴の絞り込み候補も一緒に作り直す
+  const uchis  = [...new Set(ALL_RECORDS.map(r => r.uchi).filter(Boolean))];
+  const months = analysisMonths(ALL_RECORDS);
+  if (filterUchi !== 'all' && !uchis.includes(filterUchi)) filterUchi = 'all';
+  // 今月の記録がまだ無くても、今月を選べるようにしておく
+  if (filterMonth !== 'all' && !months.includes(filterMonth)) {
+    if (filterMonth === currentMonth()) months.unshift(filterMonth); else filterMonth = 'all';
+  }
+  const uchiSel = document.getElementById('uchi-filter');
+  const monthSel = document.getElementById('month-filter');
+  uchiSel.innerHTML = '<option value="all">全員</option>' + uchis.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join('');
+  monthSel.innerHTML = '<option value="all">全期間</option>' + months.map(m => `<option value="${m}">${monthLabel(m)}</option>`).join('');
+  uchiSel.value = filterUchi;
+  monthSel.value = filterMonth;
+  // 分析の絞り込み候補も一緒に作り直す
   buildAnalysisFilters();
-  buildRewardHistoryFilters();
 }
 
-function makeChip(label, active, fn) {
-  const c = document.createElement('div');
-  c.className = 'chip' + (active ? ' active' : '');
-  c.textContent = label;
-  c.onclick = fn;
-  return c;
+// 'YYYY-MM' → 「2026年12月」
+function monthLabel(month) {
+  const [y, m] = String(month).split('-');
+  return Number(m) ? y + '年' + Number(m) + '月' : String(month);
+}
+function setRecordFilter(kind, value) {
+  if (kind === 'uchi') filterUchi = value; else filterMonth = value;
+  showCount = PAGE_SIZE;
+  tabDirty.records = false;
+  render();
 }
 
 function filtered() {
@@ -1804,17 +1784,18 @@ function render() {
   if (wrEl) wrEl.textContent = recs.length ? wr + '%' : '—';
   const netEl = document.getElementById('sb-net');
   if (netEl) {
-    netEl.textContent = sum.hasData ? signedYen(sum.net) : '—';
-    netEl.className = sum.hasData ? (sum.net >= 0 ? 'pos' : 'neg') : '';
+    netEl.textContent = sum.hasData ? signedNum(sum.net) : '—';
+    netEl.className = 'sb-val ' + (sum.hasData ? (sum.net >= 0 ? 'pos' : 'neg') : '');
   }
   const subEl = document.getElementById('records-sub');
   if (subEl) subEl.textContent = recs.length + '件 ／ ' + new Set(recs.map(r => r.date).filter(Boolean)).size + '日稼働';
-  document.getElementById('header-sub').textContent = '全' + ALL_RECORDS.length + '件 / 表示' + Math.min(showCount, recs.length) + '件';
+  document.getElementById('header-sub').textContent = '全' + ALL_RECORDS.length + '件';
 
   const list = document.getElementById('records-list');
   if (recs.length === 0) { list.innerHTML = '<div class="empty">該当する記録がありません</div>'; return; }
   list.innerHTML = '';
-  recs.slice(0, showCount).forEach(r => list.appendChild(makeCard(r)));
+  const shown = recs.slice(0, showCount);
+  shown.forEach((r, i) => list.appendChild(makeCard(r, i > 0 && shown[i - 1].date === r.date)));
   if (recs.length > showCount) {
     const btn = document.createElement('button');
     btn.className   = 'load-more';
@@ -1824,38 +1805,19 @@ function render() {
   }
 }
 
-function makeCard(r) {
-  const pos  = (r.kosshi || 0) >= 0;
-  const card = document.createElement('div');
-  card.className = 'record-card ' + (pos ? 'pos' : 'neg');
-  card.onclick   = () => openDetail(r);
-  const isOwner = !r.uchi || r.uchi === '自分';
-  const stats = [
-    {label:'期待時給', val: fmtKitai(r.kitaiJikyu), cls: kitaiCls(r.kitaiJikyu)},
-    {label:'仕事量',   val: fmtYen(r.shigoto),  cls: signCls(r.shigoto)},
-    {label:'総回転',   val: r.soKaiten ? Math.round(r.soKaiten).toLocaleString('ja-JP')+'回' : '—', cls:'info'},
-    {label:'回転率',   val: r.kaitenRitsu ? r.kaitenRitsu+'回/千円' : '—', cls:''},
-    {label:'差玉',     val: r.sagitama != null ? (r.sagitama>=0?'+':'')+Math.round(r.sagitama).toLocaleString('ja-JP')+'玉' : '—', cls: signCls(r.sagitama)},
-    {label:'運(%)',    val: normalizeUn(r.un) != null ? Math.round(normalizeUn(r.un))+'%' : '—', cls: (normalizeUn(r.un)||0)>=100?'pos':(normalizeUn(r.un)||0)>=70?'':'neg'},
-  ];
+// 記録1件を2行で出す。くわしい数字は押して詳細で見る
+function makeCard(r, sameDay) {
+  const value = Number(r.kosshi) || 0;
+  const date = String(r.date || '').slice(0, 10);
+  const valid = /^\d{4}-\d{2}-\d{2}$/.test(date);
+  const card = document.createElement('button');
+  card.type = 'button';
+  card.className = 'rec-row' + (sameDay ? ' same' : '');
+  card.onclick = () => openDetail(r);
   card.innerHTML = `
-    <div class="rc-row1">
-      <div class="rc-left1">
-        <div class="rc-date">${escapeHtml(r.date||'—')}</div>
-        <div class="rc-shop-dai">${escapeHtml(r.shop||'—')}${r.daiban ? '　台：'+escapeHtml(r.daiban) : ''}</div>
-        <div class="rc-kishu">${escapeHtml(r.kishu||'—')}</div>
-      </div>
-      <div class="rc-right1">
-        <div class="rc-kosshi ${pos?'pos':'neg'}">${((r.kosshi||0)>=0?'+':'')}${Math.round(r.kosshi||0).toLocaleString('ja-JP')}</div>
-        <div class="rc-jikan">${escapeHtml(r.jikan||'—')}</div>
-      </div>
-    </div>
-    <div class="rc-divider"></div>
-    <div class="rc-stats">${stats.map(s=>`<div class="rc-stat"><div class="rc-stat-label">${s.label}</div><div class="rc-stat-val ${s.cls}">${s.val}</div></div>`).join('')}</div>
-    <div class="rc-footer">
-      <span class="rc-uchi-badge ${isOwner?'owner':''}">${escapeHtml(r.uchi||'自分')}</span>
-      ${r.hoshu ? `<span class="hoshu-note">報酬 ¥${Math.round(r.hoshu).toLocaleString('ja-JP')}</span>` : ''}
-    </div>`;
+    <span class="rec-date">${valid ? `${shortDateLabel(date)}<small class="${weekdayClass(date)}">${WEEK_LABELS[dayOfWeek(date)]}</small>` : escapeHtml(date || '—')}</span>
+    <span class="rec-main"><b>${escapeHtml(r.kishu || '—')}</b><small>${escapeHtml([r.shop, r.uchi || '自分'].filter(Boolean).join('　'))}${Number(r.hoshu) ? '　<span class="nowrap">報酬' + Math.round(r.hoshu).toLocaleString('ja-JP') + '</span>' : ''}</small></span>
+    <span class="rec-val"><b class="${value >= 0 ? 'pos' : 'neg'}">${signedNum(value)}</b><small>仕事量 ${r.shigoto != null && r.shigoto !== '' ? Math.round(r.shigoto).toLocaleString('ja-JP') : '—'}</small></span>`;
   return card;
 }
 
@@ -1997,59 +1959,88 @@ function calcAggregateUnPercent(stat) {
 }
 
 let _cb = null;
-let currentAnTab = 'monthly';
+let currentAnTab = 'month'; // month / kishu / shop / uchi / day
+let analysisSort = 'net';   // net / kitai / count（機種別・店別）
 
 // =============================================
-// タブ切り替え（ホーム・記録・貯玉・イベント・精算の5つ＋設定）
+// タブ切り替え（ホーム・記録・精算・イベント・マスタの5つ＋設定）
 // =============================================
 function switchTab(tab) {
-  // 旧マスタは「設定」へ統合したので、呼ばれても設定を開く
-  if (tab === 'master') tab = 'hoshu';
+  // 旧貯玉タブへ来た既存の導線は、精算タブを開いて貯玉の詳細を開く
+  if (tab === 'stock') {
+    stockDetailsOpen = true;
+    applyStockDetailsOpen();
+    tab = 'settle';
+  }
   if (tab === 'hoshu') {
     openSettings();
     return;
   }
-  if (currentTab === 'stock' && tab !== 'stock') stockSelected = null;
+  if (!['home','records','events','settle','master'].includes(tab)) tab = 'home';
+  if (currentTab === 'settle' && tab !== 'settle') stockSelected = null;
   currentTab = tab;
-  ['home','records','stock','events','settle'].forEach(t => {
+  ['home','records','events','settle','master'].forEach(t => {
     const pane = document.getElementById('tab-'+t);
     if (pane) pane.classList.toggle('active', t === tab);
     const nav = document.getElementById('nav-'+t);
     if (nav) nav.classList.toggle('active', t === tab);
   });
+  const titles = { home:'パチンコボード', records:'記録・分析', events:'イベント', settle:'精算', master:'マスタ' };
   const titleEl = document.getElementById('header-title');
-  if (titleEl) titleEl.textContent = tab === 'home' ? 'パチンコボード' : tab === 'records' ? '記録・分析' : tab === 'stock' ? '貯玉' : tab === 'events' ? 'イベント' : '精算';
+  if (titleEl) titleEl.textContent = titles[tab] || 'パチンコボード';
   if (tab === 'home') { renderHome(); tabDirty.home = false; }
   if (tab === 'records') {
     if (recordsMode === 'analysis') { renderAnalysis(); tabDirty.analysis = false; }
     else { render(); tabDirty.records = false; }
   }
   if (tab === 'events' && tabDirty.events) { renderEventsTab(); tabDirty.events = false; }
+  if (tab === 'master') { renderSetting(); tabDirty.master = false; }
   if (tab === 'settle') {
+    if (document.getElementById('stock-date') && !document.getElementById('stock-date').value) stockResetForm();
     renderSettle();
     tabDirty.settle = false;
     ensureSettleData();
   }
-  if (tab === 'stock') {
-    if (!document.getElementById('stock-date').value) stockResetForm();
-    stockLoad();
-  }
-  const root = document.scrollingElement || document.documentElement;
   try { window.scrollTo(0, 0); } catch (e) {}
 }
 
-// 右上の設定（報酬履歴・自動確定・再確定・画面・マスタ編集）
+let settingsReturnTab = 'home';
+let settingsReturnScroll = null;
+function currentScrollTop() {
+  try {
+    if (typeof window.scrollY === 'number') return window.scrollY;
+    const root = document.scrollingElement || document.documentElement;
+    return root ? Number(root.scrollTop) || 0 : 0;
+  } catch (e) { return 0; }
+}
+
+// 右上の設定（自動確定・再確定・画面）
 function openSettings() {
   const overlay = document.getElementById('tab-hoshu');
-  if (overlay) overlay.classList.add('show');
-  renderHoshuTab();
+  if (!overlay) return;
+  settingsReturnTab = currentTab;
+  settingsReturnScroll = currentScrollTop();
+  overlay.classList.add('show');
+  if (document.body) document.body.classList.add('settings-open');
+  try { overlay.scrollTop = 0; } catch (e) {}
   refreshHoshuStatus();
-  if (!document.getElementById('stock-date')) return;
 }
 function closeSettings() {
   const overlay = document.getElementById('tab-hoshu');
   if (overlay) overlay.classList.remove('show');
+  if (document.body) document.body.classList.remove('settings-open');
+  // 開く前の画面が違っていたら戻してから、同じスクロール位置へ戻す
+  if (settingsReturnTab && settingsReturnTab !== currentTab) switchTab(settingsReturnTab);
+  if (settingsReturnScroll !== null) {
+    try { if (typeof window.scrollTo === 'function') window.scrollTo(0, settingsReturnScroll); } catch (e) {}
+    settingsReturnScroll = null;
+  }
 }
+document.addEventListener('keydown', function (event) {
+  if (!event || event.key !== 'Escape') return;
+  const overlay = document.getElementById('tab-hoshu');
+  if (overlay && overlay.classList && overlay.classList.contains('show')) closeSettings();
+});
 
 // =============================================
 // ホーム（年切替・年間実取り分・カレンダー／年累計グラフ・日別詳細）
@@ -2187,6 +2178,7 @@ function renderHome() {
   renderHomeDayPanel();
   renderHomeEvent();
   renderHomePay();
+  renderHomeStock();
 }
 
 function renderHomeHero() {
@@ -2347,21 +2339,14 @@ function renderHomeEvent() {
   const el = document.getElementById('home-event');
   if (!el) return;
   const today = todayStr();
-  let items = [];
-  try { items = getDayEvents(today); } catch (e) { items = []; }
-  const infoItems = typeof getStoreInfoFor === 'function' && AUTO_EVENTS.length
-    ? [...new Set(items.map(item => item.store))].flatMap(store => getStoreInfoFor(today, store)) : [];
-  const texts = [];
-  items.forEach(item => {
-    const text = item.store + '・' + item.event;
-    if (!texts.includes(text)) texts.push(text);
-  });
-  infoItems.forEach(item => {
-    const text = item.store + '・' + item.kind;
-    if (!texts.includes(text)) texts.push(text);
-  });
-  const body = texts.length ? texts.join('　／　') : '今日のイベントはありません';
-  el.innerHTML = `<span class="ev-label">✦ 今日のイベント</span><span class="ev-text">${escapeHtml(body)}</span><i>›</i>`;
+  let groups = [];
+  try { groups = groupEventsByStore(getDayEvents(today), MASTERS.shops); } catch (e) { groups = []; }
+  const mine = groups.filter(g => g.registered || g.manual);
+  const others = groups.length - mine.length;
+  const rows = mine.map(g => `<div class="home-ev"><b>${escapeHtml(g.store)}</b><span>${escapeHtml(uniqueEventNames(g).join('、'))}</span></div>`).join('');
+  el.innerHTML = `<div class="home-ev-head"><span class="ev-label">今日のイベント</span><small>すべて見る　›</small></div>
+    ${rows || '<div class="home-ev-none">登録した店の取材はありません</div>'}
+    ${others ? `<div class="home-ev-none">ほかに${others}店（${eventMode === 'slot' ? 'スロット' : 'パチンコ'}）</div>` : ''}`;
 }
 
 function renderHomePay() {
@@ -2392,6 +2377,22 @@ function renderHomePay() {
       claimsEl.textContent = due.toLocaleString('ja-JP') + ' 円';
     }
   }
+}
+
+function renderHomeStock() {
+  const el = document.getElementById('home-stock-summary');
+  if (!el) return;
+  if (stockLoadState === 'error' && !stockRows.length) { el.textContent = '取得できません'; return; }
+  const items = Array.isArray(stockBalances) ? stockBalances : [];
+  if (stockLoadState !== 'ready' && !items.length) { el.textContent = '読み込み中…'; return; }
+  const total = items.reduce((sum, item) => sum + (Number(item.balance) || 0), 0);
+  let estimate = 0, hasEstimate = false;
+  items.forEach(item => {
+    const est = stockCardEstimate(item);
+    if (est.rateSet) { hasEstimate = true; estimate += est.net; }
+  });
+  el.textContent = '総貯玉 ' + total.toLocaleString('ja-JP') + '玉' +
+    (hasEstimate ? ' ／ 換金見込み ' + Math.round(estimate).toLocaleString('ja-JP') + '円' : '');
 }
 
 function openHomeDayDetail(dateStr, uchiEncoded) {
@@ -2442,29 +2443,12 @@ function openCalDay(dateStr) {
 
 // 今日のイベントからイベントタブへ
 function openTodayEvents() {
-  const t = new Date();
   selectedEventDate = todayStr();
-  eventYear = t.getFullYear();
-  eventMonth = t.getMonth();
+  eventView = 'day';
   switchTab('events');
   renderEventsTab();
 }
 
-function renderEventPeriodFilter() {
-  const wrap = document.getElementById('event-period-filter');
-  if (!wrap) return;
-  wrap.innerHTML = '';
-  EVENT_PERIODS.forEach(item => {
-    const chip = document.createElement('button');
-    chip.className = 'event-chip' + (item.key === eventPeriod ? ' active' : '');
-    chip.textContent = item.label;
-    chip.onclick = () => {
-      eventPeriod = item.key;
-      renderEventsTab();
-    };
-    wrap.appendChild(chip);
-  });
-}
 function renderEventsTab() {
   // パチンコ/スロット切り替え（判定情報があるときだけ表示）
   const modeRow = document.getElementById('event-mode-row');
@@ -2476,105 +2460,124 @@ function renderEventsTab() {
   // 収集状態の警告
   const warning = document.getElementById('event-warning');
   if (warning) warning.style.display = hasEventStatusWarning(AUTO_EVENT_STATUS) ? 'block' : 'none';
-  renderEventPeriodFilter();
   renderEventCalendar();
   renderEventDayPanel();
-  renderEventListPanel();
+}
+const WEEK_LABELS = ['日','月','火','水','木','金','土'];
+function shortDateLabel(dateStr) {
+  return Number(dateStr.slice(5, 7)) + '/' + Number(dateStr.slice(8, 10));
+}
+function weekdayClass(dateStr) {
+  return dayOfWeek(dateStr) === 0 ? 'sun' : dayOfWeek(dateStr) === 6 ? 'sat' : '';
+}
+function setEventView(view) {
+  eventView = view === 'shop' ? 'shop' : 'day';
+  renderEventsTab();
+}
+function toggleEventRange() {
+  eventMonthView = !eventMonthView;
+  renderEventsTab();
+}
+// 範囲を前後へ送り、その先頭の日を選ぶ（今日を含む範囲へ戻ったときは今日）
+function moveEventRange(step) {
+  const today = todayStr();
+  const days = eventRangeDays(selectedEventDate, today, eventMonthView);
+  const next = eventRangeDays(shiftDate(days[0], days.length * step), today, eventMonthView);
+  selectedEventDate = next.includes(today) ? today : next[0];
+  renderEventsTab();
 }
 function renderEventCalendar() {
-  const title = document.getElementById('event-cal-title');
-  if (title) title.textContent = eventYear + '/' + String(eventMonth + 1).padStart(2, '0');
+  const card = document.getElementById('event-cal-card');
   const body = document.getElementById('event-cal-body');
-  if (!body) return;
-  const today = new Date();
-  const firstDay = new Date(eventYear, eventMonth, 1).getDay();
-  const daysInMonth = new Date(eventYear, eventMonth + 1, 0).getDate();
-  const countMap = getEventCountMap();
-  const cells = [];
-  for (let i = 0; i < firstDay; i++) cells.push('<div class="event-cal-cell empty"></div>');
-  for (let day = 1; day <= daysInMonth; day++) {
-    const dateStr = eventYear + '-' + String(eventMonth + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
-    const info = countMap[dateStr];
-    const isToday = today.getFullYear() === eventYear && today.getMonth() === eventMonth && today.getDate() === day;
-    const isSelected = selectedEventDate === dateStr;
-    const classes = ['event-cal-cell'];
-    if (isToday) classes.push('today');
-    if (isSelected) classes.push('selected');
-    const badge = info ? `<div class="event-count-badge ${info.manualOnly ? 'manual-only' : ''}">${info.count}</div>` : '';
-    cells.push(`<div class="${classes.join(' ')}" onclick="selectEventDate('${dateStr}')">
-      <div class="event-cal-day">${day}</div>
-      ${badge}
-    </div>`);
+  if (!card || !body) return;
+  card.hidden = eventView !== 'day';
+  for (const view of ['day', 'shop']) {
+    const btn = document.getElementById('event-view-' + view);
+    if (btn) btn.setAttribute('aria-pressed', String(eventView === view));
   }
-  body.innerHTML = cells.join('');
+  if (card.hidden) return;
+  const today = todayStr();
+  const days = eventRangeDays(selectedEventDate, today, eventMonthView);
+  const counts = {};
+  getEventVisibleList().forEach(item => {
+    if (!days.includes(item.date) || isEventInfoKind(item.kind)) return;
+    (counts[item.date] || (counts[item.date] = new Set())).add(item.store);
+  });
+  document.getElementById('event-cal-title').textContent = shortDateLabel(days[0]) + ' 〜 ' + shortDateLabel(days[days.length - 1]);
+  document.getElementById('event-range-btn').textContent = eventMonthView ? '週で見る' : '月で見る';
+  body.className = 'event-week' + (eventMonthView ? ' month' : '');
+  const head = eventMonthView ? WEEK_LABELS.map((w, i) => `<div class="dow ${i === 0 ? 'sun' : i === 6 ? 'sat' : ''}">${w}</div>`).join('') : '';
+  body.innerHTML = head + days.map(date => {
+    const count = counts[date] ? counts[date].size : 0;
+    const week = date === today ? '今日' : WEEK_LABELS[dayOfWeek(date)];
+    const day = eventMonthView && date.endsWith('-01') ? shortDateLabel(date) : Number(date.slice(8));
+    return `<button type="button" class="${date === today ? 'today' : ''} ${date < today ? 'past' : ''}" aria-pressed="${date === selectedEventDate}"
+      aria-label="${shortDateLabel(date)}（${WEEK_LABELS[dayOfWeek(date)]}）${count}店" onclick="selectEventDate('${date}')">
+      ${eventMonthView ? '' : `<small class="${weekdayClass(date)}">${week}</small>`}<b class="${weekdayClass(date)}">${day}</b><i>${count || '・'}</i></button>`;
+  }).join('');
 }
 function renderEventDayPanel() {
   const el = document.getElementById('event-day-panel');
   if (!el) return;
-  const dayEvents = getDayEvents(selectedEventDate);
-  const itemsHtml = dayEvents.map(renderEventItem).join('');
-  el.innerHTML = `
-    <div class="event-day-header">
-      <div>
-        <div class="event-day-title">${formatDateLabel(selectedEventDate)}</div>
-        <div class="event-day-sub">${dayEvents.length}件</div>
-      </div>
-    </div>
-    <div class="event-items">${itemsHtml || '<div class="event-empty">この日のイベントはありません</div>'}</div>
-  `;
+  el.innerHTML = eventView === 'shop' ? eventShopPlanHtml() : eventDayHtml(selectedEventDate);
 }
-function renderEventListPanel() {
-  const el = document.getElementById('event-list-panel');
-  if (!el) return;
-  const listEvents = getFilteredListEvents();
-  const label = (EVENT_PERIODS.find(item => item.key === eventPeriod) || EVENT_PERIODS[0]).label;
-  const itemsHtml = listEvents.map(renderEventItem).join('');
-  el.innerHTML = `
-    <div class="event-list-header">
-      <div>
-        <div class="event-list-title">イベント一覧</div>
-        <div class="event-list-sub">${label} / ${listEvents.length}件</div>
-      </div>
-    </div>
-    <div class="event-items">${itemsHtml || '<div class="event-empty">表示できるイベントがありません</div>'}</div>
-  `;
+function eventDayHtml(date) {
+  const groups = groupEventsByStore(getDayEvents(date), MASTERS.shops);
+  const mine = groups.filter(g => g.registered);
+  const others = groups.filter(g => !g.registered && !g.unjudged);
+  const unjudged = groups.filter(g => !g.registered && g.unjudged);
+  const rows = list => list.map(g => renderEventStore(g, date)).join('');
+  return `<h2 class="event-title"><span>${shortDateLabel(date)}（${WEEK_LABELS[dayOfWeek(date)]}）</span><small>${groups.length}店</small></h2>
+    ${mine.length ? `<div class="event-group">登録した店</div>${rows(mine)}` : ''}
+    ${others.length ? `${mine.length ? '<div class="event-group">ほかの店</div>' : ''}${rows(others)}` : ''}
+    ${groups.length ? '' : '<div class="event-empty">この日のイベントはありません</div>'}
+    ${unjudged.length ? `<details class="event-unjudged"><summary>まだ判定していない取材だけの店　${unjudged.length}店</summary>${rows(unjudged)}</details>` : ''}`;
 }
+// 登録した店と自分で追加した分の、今日からの予定
+function eventShopPlanHtml() {
+  const today = todayStr();
+  const byDate = new Map();
+  getEventVisibleList().filter(item => item.date >= today).forEach(item => {
+    if (!byDate.has(item.date)) byDate.set(item.date, []);
+    byDate.get(item.date).push(item);
+  });
+  const body = [...byDate.keys()].sort().map(date => {
+    const mine = groupEventsByStore(orderEventList(byDate.get(date)), MASTERS.shops).filter(g => g.registered || g.manual);
+    return mine.length ? `<div class="event-group">${shortDateLabel(date)}（${WEEK_LABELS[dayOfWeek(date)]}）</div>${mine.map(g => renderEventStore(g, date)).join('')}` : '';
+  }).join('');
+  return `<h2 class="event-title"><span>登録した店のこれから</span></h2>${body || '<div class="event-empty">登録した店の予定はありません</div>'}`;
+}
+function uniqueEventNames(group) {
+  return [...new Set(group.items.map(item => item.event))];
+}
+// 店ごとの1行。押すと取材ごとの公約・メモを開く
+function renderEventStore(group, date) {
+  const pledges = [...new Set(group.items.map(item => String(item.pledge || '').trim()).filter(Boolean))];
+  const info = [...new Set(getStoreInfoFor(date, group.store).map(item => item.kind + (item.note ? '：' + item.note : '')))];
+  return `<details class="event-store-row">
+    <summary>
+      <span class="event-top"><b>${escapeHtml(group.store)}</b><small>${escapeHtml(group.area.replace('大阪市', ''))}</small></span>
+      <span class="event-names">${escapeHtml(uniqueEventNames(group).join('、'))}</span>
+      ${pledges.length ? `<span class="event-line">${escapeHtml(pledges.join('／'))}</span>` : ''}
+      ${info.length ? `<span class="event-info">${escapeHtml(info.join('、'))}</span>` : ''}
+    </summary>
+    ${group.items.map(renderEventItem).join('')}
+  </details>`;
+}
+// 開いたときの、取材1件ごとの内容
 function renderEventItem(item) {
-  const tone = classifyEvent(item.event, item.source);
   const note = getEventNote(item.event);
-  const deleteButton = item.source === 'manual'
-    ? `<button class="event-delete" onclick="deleteManualEvent('${encodeActionArg(item.date)}','${encodeActionArg(item.store)}','${encodeActionArg(item.event)}')">× 削除</button>`
-    : '';
-  // 取材とは別の「店の情報」（旧イベント日・周年日など）を店名の下へ小さく出す
-  const infoHtml = getStoreInfoFor(item.date, item.store).map(renderStoreInfoLine).join('');
-  const unjudgedTag = item.unjudged ? '<span class="event-tag unjudged">未判定</span>' : '';
-  // 推測される公約（空なら出さない。2行まではCSSで省略し、タップで全文に切り替え）
   const pledge = String(item.pledge || '').trim();
-  const pledgeHtml = pledge
-    ? `<div class="event-pledge" data-full="${escapeHtml(pledge)}" onclick="toggleEventPledge(this)"><span class="event-pledge-label">推測される公約</span><span class="event-pledge-text">${escapeHtml(pledge)}</span></div>`
-    : '';
-  return `
-    <div class="event-item">
-      <div class="event-item-top">
-        <div>
-          <div class="event-store">${escapeHtml(item.store)}</div>
-          <div class="event-area">${escapeHtml(item.area || 'Osaka')}</div>
-          ${infoHtml}
-        </div>
-        <div style="text-align:right;">
-          <div class="event-date">${escapeHtml(item.date)}</div>
-          ${deleteButton}
-        </div>
-      </div>
+  return `<div class="event-item">
       <div class="event-meta">
-        <span class="event-tag ${tone}">${escapeHtml(item.event)}</span>
-        <span class="event-source">${item.source === 'manual' ? '出典: 手動' : '出典: 自動'}</span>
-        ${unjudgedTag}
+        <span class="event-tag ${classifyEvent(item.event, item.source)}">${escapeHtml(item.event)}</span>
+        ${item.unjudged ? '<span class="event-tag unjudged">未判定</span>' : ''}
+        <span class="event-source">${item.source === 'manual' ? '自分で追加' : escapeHtml(item.media || '')}</span>
+        ${item.source === 'manual' ? `<button type="button" class="event-delete" onclick="deleteManualEvent('${encodeActionArg(item.date)}','${encodeActionArg(item.store)}','${encodeActionArg(item.event)}')">削除</button>` : ''}
       </div>
-      ${pledgeHtml}
-      ${note ? `<div class="event-note">└ ${escapeHtml(note)}</div>` : ''}
-    </div>
-  `;
+      ${pledge ? `<div class="event-pledge"><span class="event-pledge-label">推測される公約</span>${escapeHtml(pledge)}</div>` : ''}
+      ${note ? `<div class="event-note">${escapeHtml(note)}</div>` : ''}
+    </div>`;
 }
 function escapeHtml(value) {
   return String(value || '')
@@ -2586,22 +2589,6 @@ function escapeHtml(value) {
 }
 function selectEventDate(dateStr) {
   selectedEventDate = dateStr;
-  renderEventsTab();
-}
-function eventCalPrev() {
-  eventMonth -= 1;
-  if (eventMonth < 0) {
-    eventMonth = 11;
-    eventYear -= 1;
-  }
-  renderEventsTab();
-}
-function eventCalNext() {
-  eventMonth += 1;
-  if (eventMonth > 11) {
-    eventMonth = 0;
-    eventYear += 1;
-  }
   renderEventsTab();
 }
 function openEventModal() {
@@ -2688,23 +2675,23 @@ async function deleteManualEvent(date, store, eventName) {
 
 function switchAnTab(tab) {
   currentAnTab = tab;
-  const tabs = ['monthly','kishu','uchi','overall'];
-  // 分析タブの中だけを切り替える（配下のマスタ編集に影響させない）
-  document.querySelectorAll('#records-analysis-pane .an-tab').forEach((el,i) => el.classList.toggle('active', tabs[i] === tab));
-  document.querySelectorAll('#records-analysis-pane .an-section').forEach(el => el.classList.remove('active'));
-  document.getElementById('an-'+tab).classList.add('active');
-  // サブタブ切り替え時は常に描画（サブタブを変えたということはコンテンツを見たいから）
+  document.querySelectorAll('#records-analysis-pane [data-an]').forEach(el => {
+    el.classList.toggle('active', el.dataset.an === tab);
+    el.setAttribute('aria-pressed', String(el.dataset.an === tab));
+  });
   tabDirty.analysis = false;
   renderAnalysis();
+}
+function setAnalysisSort(value) {
+  analysisSort = value;
+  renderAnalysisGroups();
 }
 
 function renderAnalysis() {
   renderAnalysisFilter();
   renderAnalysisBrief();
-  if (currentAnTab === 'monthly')  renderMonthly();
-  if (currentAnTab === 'kishu')    renderKishu();
-  if (currentAnTab === 'uchi')     renderUchi();
-  if (currentAnTab === 'overall')  renderOverall();
+  renderUnDistribution();
+  renderAnalysisGroups();
 }
 
 // =============================================
@@ -2889,43 +2876,43 @@ function renderAnalysisBrief() {
     el.innerHTML = '<div class="an-card"><div class="empty">該当する記録がありません</div></div>';
     return;
   }
-  const stat = (label, value, cls, key) => `<div class="detail-item"><div class="detail-label">${label}</div><div class="detail-val ${cls || ''}">${value}</div></div>`;
-  const uchiRows = b.byUchi.map(u => `<div class="brief-line">
-      <span>${escapeHtml(u.uchi)}<small>${u.count}件　理論 ${signedYen(u.workNet)}</small></span>
-      <b class="${u.net >= 0 ? 'pos' : 'neg'}">${signedYen(u.net)}</b>
-    </div>`).join('');
-  const dayRows = b.byDate.map(d => `<details class="brief-day">
-      <summary>
-        <span class="bd-date">${escapeHtml(d.date)}　${d.records.length}台</span>
-        <span class="bd-val ${d.net >= 0 ? 'pos' : 'neg'}">${signedYen(d.net)}<small>理論 ${signedYen(d.workNet)}　差 ${signedYen(d.diff)}</small></span>
-      </summary>
-      ${d.records.map(r => {
-        const value = recordNet(r);
-        const rowAttr = encodeActionArg(String(r.row));
-        return `<button type="button" class="brief-rec" onclick="openRecordByRow('${rowAttr}')">
-          <span>${escapeHtml(r.uchi || '自分')}　${escapeHtml(r.kishu || '—')}<small>${escapeHtml([r.shop, r.jikan].filter(Boolean).join(' ／ '))}　仕事量 ${r.shigoto != null ? signedYen(Number(r.shigoto) || 0) : '—'}${Number(r.hoshu) ? '　報酬 ' + plainYen(Number(r.hoshu)) : ''}</small></span>
-          <b class="${value >= 0 ? 'pos' : 'neg'}">${signedYen(value)}</b>
-        </button>`;
-      }).join('')}
-    </details>`).join('');
   el.innerHTML = `
-    <div class="an-card">
-      <div class="an-card-title">取り分の概要</div>
-      <div class="brief-grid">
-        ${stat('実取り分', signedYen(b.net), b.net >= 0 ? 'pos' : 'neg')}
-        ${stat('理論取り分', signedYen(b.workNet), b.workNet >= 0 ? 'pos' : 'neg')}
-        ${stat('差', signedYen(b.diff), b.diff >= 0 ? 'pos' : 'neg')}
+    <div class="an-card an-net">
+      <small>実取り分</small>
+      <strong class="${b.net >= 0 ? 'pos' : 'neg'}">${signedNum(b.net)}<small>円</small></strong>
+      <div class="an-pair">
+        <div><small>理論（仕事量−報酬）</small><b>${signedYen(b.workNet)}</b></div>
+        <div><small>理論との差</small><b class="${b.diff >= 0 ? 'pos' : 'neg'}">${signedYen(b.diff)}</b></div>
       </div>
-      <div class="hint" style="text-align:left;">実取り分＝総収支−報酬 ／ 理論取り分＝仕事量−報酬 ／ 報酬 ${plainYen(b.hoshu)}</div>
-    </div>
-    <div class="an-card">
-      <div class="an-card-title">打ち手別</div>
-      ${uchiRows || '<div class="empty">データなし</div>'}
-    </div>
-    <div class="an-card">
-      <div class="an-card-title">日別記録・詳細</div>
-      ${dayRows}
     </div>`;
+}
+// 日別：月ごとにたたみ、日を押すとその日の記録を出す
+function analysisDaysHtml(records) {
+  const months = new Map();
+  buildAnalysisBrief(records).byDate.forEach(d => {
+    const month = d.date.slice(0, 7);
+    if (!months.has(month)) months.set(month, []);
+    months.get(month).push(d);
+  });
+  return [...months].map(([month, days], i) => {
+    const net = days.reduce((s, d) => s + d.net, 0);
+    return `<details class="an-month" ${i ? '' : 'open'}><summary><span>${escapeHtml(monthLabel(month))}</span><b class="${net >= 0 ? 'pos' : 'neg'}">${signedYen(net)}</b></summary>${days.map(analysisDayHtml).join('')}</details>`;
+  }).join('');
+}
+function analysisDayHtml(d) {
+  const records = d.records.map(r => {
+    const value = recordNet(r);
+    return `<button type="button" class="brief-rec" onclick="openRecordByRow('${encodeActionArg(String(r.row))}')">
+      <span>${escapeHtml(r.uchi || '自分')}　${escapeHtml(r.kishu || '—')}<small>${escapeHtml([r.shop, r.jikan].filter(Boolean).join(' ／ '))}　仕事量 ${r.shigoto != null ? signedYen(Number(r.shigoto) || 0) : '—'}${Number(r.hoshu) ? '　報酬 ' + plainYen(Number(r.hoshu)) : ''}</small></span>
+      <b class="${value >= 0 ? 'pos' : 'neg'}">${signedYen(value)}</b>
+    </button>`;
+  }).join('');
+  const label = /^\d{4}-\d{2}-\d{2}$/.test(d.date) ? shortDateLabel(d.date) : d.date;
+  return `<details class="brief-day">
+    <summary><span class="bd-date">${escapeHtml(label)}　${d.records.length}台<small>理論 ${signedYen(d.workNet)}</small></span>
+      <span class="bd-val ${d.net >= 0 ? 'pos' : 'neg'}">${signedYen(d.net)}</span></summary>
+    ${records}
+  </details>`;
 }
 function openRecordByRow(rowEncoded) {
   const row = decodeURIComponent(rowEncoded);
@@ -2954,7 +2941,7 @@ function renderDetailGrid(items, gridClass) {
     items.map(i => `<div class="detail-item">
       <div class="detail-label">${i.label}</div>
       <div class="detail-val ${i.cls||''}" style="font-size:${i.size || 12}px;">${i.val}</div>
-      ${i.sub ? `<div style="font-size:11px;color:var(--fg2);margin-top:2px;font-family:var(--font-num);">${i.sub}</div>` : ''}
+      ${i.sub ? `<div style="font-size:12px;color:var(--fg2);margin-top:2px;font-family:var(--font-num);">${i.sub}</div>` : ''}
     </div>`).join('')
   }</div>`;
 }
@@ -2975,212 +2962,109 @@ function accumulateMochiRatioStat(target, r) {
 }
 
 // =============================================
-// 月別
+// 月別・機種別・店別・打ち手別（同じ集計を分け方だけ変えて使う）
 // =============================================
-function renderMonthly() {
-  const byMonth = {};
-  const total1RMap = buildMachineTotal1RMap(MASTERS.kishus || []);
-  getPeriodRecords().forEach(r => {
-    const m = r.date ? r.date.slice(0,7) : '不明';
-    if (!byMonth[m]) byMonth[m] = {total:0,shigoto:0,jikanMin:0,count:0,wins:0,kitaiW:0,kitaiV:0,unStat:createAggregateUnStat(),mochiRatioW:0,mochiRatioV:0};
-    const d = byMonth[m];
+const ANALYSIS_KEYS = {
+  month: r => r.date ? String(r.date).slice(0, 7) : '不明',
+  kishu: r => r.kishu || '不明',
+  shop:  r => r.shop || '不明',
+  uchi:  r => r.uchi || '自分',
+};
+// 記録を分け方ごとに集計する。試し打ちは仕事量・時間に入れない（既存ルール）
+function aggregateAnalysis(records, keyOf, total1RMap) {
+  const map = new Map();
+  records.forEach(r => {
+    const key = keyOf(r);
+    if (!map.has(key)) map.set(key, { key, total:0, net:0, workNet:0, shigoto:0, hoshu:0, jikanMin:0, count:0, wins:0,
+      kitaiW:0, kitaiV:0, kaitenW:0, kaitenV:0, genkinInvest:0, koujo:0, mochiRatioW:0, mochiRatioV:0, unStat:createAggregateUnStat() });
+    const d = map.get(key);
     const isTrial = isTrialRecord(r);
     const min = isTrial ? 0 : jikanToMin(r.jikan);
-    d.total    += (r.kosshi||0);
-    d.shigoto  += isTrial ? 0 : (r.shigoto||0);
+    d.total += Number(r.kosshi) || 0;
+    d.net += recordNet(r);
+    d.workNet += recordWorkNet(r);
+    d.shigoto += isTrial ? 0 : (Number(r.shigoto) || 0);
+    d.hoshu += Number(r.hoshu) || 0;
     d.jikanMin += min;
     d.count++;
-    if ((r.kosshi||0) > 0) d.wins++;
+    if ((Number(r.kosshi) || 0) > 0) d.wins++;
     if (r.kitaiJikyu != null && r.kitaiJikyu !== '') { d.kitaiW += min; d.kitaiV += r.kitaiJikyu * min; }
+    if (r.kaitenRitsu != null && r.kaitenRitsu !== '') { d.kaitenW += min; d.kaitenV += r.kaitenRitsu * min; }
+    d.genkinInvest += Number(r.genkinInvest) || 0;
+    d.koujo += Number(r.koujo) || 0;
     accumulateAggregateUnStat(d.unStat, r, total1RMap);
     accumulateMochiRatioStat(d, r);
   });
-
-  const months = Object.keys(byMonth).sort().reverse();
-  const el = document.getElementById('monthly-list');
-  if (!months.length) {
-    el.innerHTML = '<div class="empty">データなし</div>';
-    return;
-  }
-
-  el.innerHTML = months.map(m => {
-    const d    = byMonth[m];
-    const pos  = d.total >= 0;
-    const wr   = d.count ? Math.round(d.wins/d.count*100) : 0;
-    const diff = d.total - d.shigoto;
-    const jikanH = d.jikanMin ? (d.jikanMin/60).toFixed(1) : '—';
-    const jikyu    = d.jikanMin ? Math.round(d.total / (d.jikanMin/60)) : null;
-    const avgKitai = d.kitaiW ? Math.round(d.kitaiV / d.kitaiW) : null;
-    const avgUn    = calcAggregateUnPercent(d.unStat);
-    const avgMochi = d.mochiRatioW > 0 ? Math.round(d.mochiRatioV / d.mochiRatioW * 100) : null;
-    const items = [
-      {label:'総収支',       val: fmtYen(d.total),    cls: signCls(d.total)},
-      {label:'仕事量合計',   val: fmtYen(d.shigoto),  cls: signCls(d.shigoto)},
-      {label:'収支−仕事量',  val: fmtYen(diff),       cls: signCls(diff), sub:'運の影響額'},
-      {label:'実時給',       val: jikyu != null ? fmtYen(jikyu) : '—', cls: signCls(jikyu)},
-      {label:'稼働時間',     val: jikanH !== '—' ? jikanH+'h' : '—', cls:''},
-      {label:'稼働回数',     val: d.count+'戦', cls:''},
-      {label:'勝率',         val: wr+'%', cls: wr>=50?'pos':'neg'},
-      {label:'平均期待時給', val: avgKitai != null ? fmtYen(avgKitai) : '—', cls: kitaiCls(avgKitai)},
-      {label:'平均運%',      val: avgUn != null ? avgUn+'%' : '—', cls: avgUn!=null?(avgUn>=100?'pos':avgUn>=70?'':'neg'):''},
-      {label:'平均持玉比率', val: avgMochi != null ? avgMochi + '%' : '—', cls:''},
-    ];
-    return `<div class="an-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px;">
-        <div>
-          <div class="an-card-title" style="margin-bottom:0;">${m.replace('-','年')}月</div>
-          <div style="font-size:12px;color:var(--fg2);font-family:var(--font-num);">${d.count}件 / ${jikanH !== '—' ? jikanH+'h' : '—'}</div>
-        </div>
-        <div style="text-align:right;">
-          <div class="rc-kosshi ${pos?'pos':'neg'}">${(d.total>=0?'+':'')}${Math.round(d.total).toLocaleString('ja-JP')}</div>
-          <div style="font-size:12px;color:var(--fg2);font-family:var(--font-num);">平均持玉 ${avgMochi != null ? avgMochi+'%' : '—'}</div>
-        </div>
-      </div>
-      ${makeStatGrid(items)}
-    </div>`;
-  }).join('');
+  return [...map.values()].map(d => Object.assign(d, {
+    avgKitai: d.kitaiW ? Math.round(d.kitaiV / d.kitaiW) : null,
+  }));
 }
-
-// =============================================
-// 機種別
-// =============================================
-function renderKishu() {
-  const map = {};
-  const total1RMap = buildMachineTotal1RMap(MASTERS.kishus || []);
-  getPeriodRecords().forEach(r => {
-    const k = r.kishu || '不明';
-    if (!map[k]) map[k] = {total:0,shigoto:0,jikanMin:0,count:0,wins:0,kitaiW:0,kitaiV:0,unStat:createAggregateUnStat(),kaitenW:0,kaitenV:0};
-    const d = map[k];
-    const isTrial = isTrialRecord(r);
-    const min = isTrial ? 0 : jikanToMin(r.jikan);
-    d.total    += (r.kosshi||0);
-    d.shigoto  += isTrial ? 0 : (r.shigoto||0);
-    d.jikanMin += min;
-    d.count++;
-    if ((r.kosshi||0) > 0) d.wins++;
-    if (r.kitaiJikyu  != null && r.kitaiJikyu  !== '') { d.kitaiW  += min; d.kitaiV  += r.kitaiJikyu  * min; }
-    accumulateAggregateUnStat(d.unStat, r, total1RMap);
-    if (r.kaitenRitsu != null && r.kaitenRitsu !== '') { d.kaitenW += min; d.kaitenV += r.kaitenRitsu * min; }
-  });
-
-  const entries = Object.entries(map).sort((a,b) => b[1].count - a[1].count);
-  const el = document.getElementById('kishu-list');
-  if (!entries.length) { el.innerHTML = '<div class="empty">データなし</div>'; return; }
-
-  el.innerHTML = entries.map(([name, d]) => {
-    const pos  = d.total >= 0;
-    const wr   = d.count ? Math.round(d.wins/d.count*100) : 0;
-    const diff = d.total - d.shigoto;
-    const jikyu    = d.jikanMin ? Math.round(d.total / (d.jikanMin/60)) : null;
-    const avgKitai  = d.kitaiW  ? Math.round(d.kitaiV  / d.kitaiW)              : null;
-    const avgUn     = calcAggregateUnPercent(d.unStat);
-    const avgKaiten = d.kaitenW ? (d.kaitenV / d.kaitenW).toFixed(2)            : null;
-    const items = [
-      {label:'総収支',       val: fmtYen(d.total),    cls: signCls(d.total)},
-      {label:'仕事量合計',   val: fmtYen(d.shigoto),  cls: signCls(d.shigoto)},
-      {label:'収支−仕事量',  val: fmtYen(diff),       cls: signCls(diff)},
-      {label:'実時給',       val: jikyu != null ? fmtYen(jikyu) : '—', cls: signCls(jikyu)},
-      {label:'稼働回数',     val: d.count+'戦', cls:''},
-      {label:'勝率',         val: wr+'%', cls: wr>=50?'pos':'neg'},
-      {label:'平均期待時給', val: avgKitai != null ? fmtYen(avgKitai) : '—', cls: kitaiCls(avgKitai)},
-      {label:'平均回転率',   val: avgKaiten ? avgKaiten+'回/千円' : '—', cls:'info'},
-      {label:'稼働時間計',   val: d.jikanMin ? (d.jikanMin/60).toFixed(1)+'h' : '—', cls:''},
-      {label:'平均運%',      val: avgUn != null ? avgUn+'%' : '—', cls: avgUn!=null?(avgUn>=100?'pos':avgUn>=70?'':'neg'):''},
-    ];
-    return `<div class="an-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <div class="an-card-title" style="margin-bottom:0;">${escapeHtml(name)}</div>
-        <div class="rc-kosshi ${pos?'pos':'neg'}">${(d.total>=0?'+':'')}${Math.round(d.total).toLocaleString('ja-JP')}</div>
-      </div>
-      ${makeStatGrid(items)}
-    </div>`;
-  }).join('');
+function sortAnalysisGroups(groups, tab, sort) {
+  const list = groups.slice();
+  if (tab === 'month') return list.sort((a, b) => b.key.localeCompare(a.key));
+  if (tab === 'uchi') return list.sort((a, b) => b.count - a.count);
+  if (sort === 'count') return list.sort((a, b) => b.count - a.count || b.net - a.net);
+  if (sort === 'kitai') return list.sort((a, b) => (b.avgKitai ?? -Infinity) - (a.avgKitai ?? -Infinity));
+  return list.sort((a, b) => b.net - a.net);
 }
-
-// =============================================
-// 打ち手別
-// =============================================
-function renderUchi() {
-  const map = {};
-  const total1RMap = buildMachineTotal1RMap(MASTERS.kishus || []);
-  getPeriodRecords().forEach(r => {
-    const k = r.uchi || '自分';
-    if (!map[k]) map[k] = {total:0,shigoto:0,hoshu:0,jikanMin:0,count:0,wins:0,kitaiW:0,kitaiV:0,unStat:createAggregateUnStat(),genkinInvest:0,koujo:0,mochiRatioW:0,mochiRatioV:0};
-    const d = map[k];
-    const isTrial = isTrialRecord(r);
-    const min = isTrial ? 0 : jikanToMin(r.jikan);
-    d.total    += (r.kosshi||0);
-    d.shigoto  += isTrial ? 0 : (r.shigoto||0);
-    d.hoshu    += (r.hoshu||0);
-    d.jikanMin += min;
-    d.count++;
-    if ((r.kosshi||0) > 0) d.wins++;
-    if (r.kitaiJikyu != null && r.kitaiJikyu !== '') { d.kitaiW += min; d.kitaiV += r.kitaiJikyu * min; }
-    accumulateAggregateUnStat(d.unStat, r, total1RMap);
-    d.genkinInvest += (r.genkinInvest || 0);
-    d.koujo        += (r.koujo || 0);
-    if (r.mochiRatio != null && r.mochiRatio !== '') {
-      const sw = Math.abs(r.shigoto || 0); // 仕事量加重（稼働時間加重から変更）
-      d.mochiRatioW += sw > 0 ? sw : 1;
-      d.mochiRatioV += r.mochiRatio * (sw > 0 ? sw : 1);
-    }
-  });
-
-  const entries = Object.entries(map).sort((a,b) => b[1].count - a[1].count);
-  const el = document.getElementById('uchi-list');
-  if (!entries.length) { el.innerHTML = '<div class="empty">データなし</div>'; return; }
-
-  el.innerHTML = entries.map(([name, d]) => {
-    const isOwner = name === '自分';
-    const pos  = d.total >= 0;
-    const wr   = d.count ? Math.round(d.wins/d.count*100) : 0;
-    const torikomi = d.total - d.hoshu; // 取り分
-    const daROI  = d.hoshu ? Math.round((d.total - d.hoshu) / d.hoshu * 100) : null; // 代打ちROI
-    const shiROI = d.hoshu ? Math.round((d.shigoto - d.hoshu) / d.hoshu * 100) : null; // 仕事量ROI
-    const hoshuRitsu = d.total > 0 ? Math.round(d.hoshu / d.total * 100) : null; // 報酬÷収支
-    const hoshuShigoto = d.shigoto > 0 ? Math.round(d.hoshu / d.shigoto * 100) : null; // 報酬÷仕事量
-    const jikyu    = d.jikanMin ? Math.round(d.total / (d.jikanMin/60)) : null;
-    const avgKitai = d.kitaiW   ? Math.round(d.kitaiV / d.kitaiW)       : null;
-    const avgUn    = calcAggregateUnPercent(d.unStat);
-
-    const baseItems = [
-      {label:'総収支',       val: fmtYen(d.total),   cls: signCls(d.total)},
-      {label:'仕事量合計',   val: fmtYen(d.shigoto), cls: signCls(d.shigoto)},
-      {label:'稼働回数',     val: d.count+'戦',      cls:''},
-      {label:'勝率',         val: wr+'%',            cls: wr>=50?'pos':'neg'},
-      {label:'実時給',       val: jikyu != null ? fmtYen(jikyu) : '—', cls: signCls(jikyu)},
-      {label:'平均期待時給', val: avgKitai != null ? fmtYen(avgKitai) : '—', cls: kitaiCls(avgKitai)},
-      {label:'稼働時間計',   val: d.jikanMin ? (d.jikanMin/60).toFixed(1)+'h' : '—', cls:''},
-      {label:'平均運%',      val: avgUn != null ? avgUn+'%' : '—', cls: avgUn!=null?(avgUn>=100?'pos':avgUn>=70?'':'neg'):''},
-    ];
-
-    const avgMochi = d.mochiRatioW > 0 ? Math.round(d.mochiRatioV / d.mochiRatioW * 100) : null;
-    const dauchiItems = isOwner ? [] : [
-      {label:'報酬合計',     val: d.hoshu ? '¥'+Math.round(d.hoshu).toLocaleString('ja-JP') : '¥0', cls:'warn'},
-      {label:'取り分',       val: fmtYen(torikomi), cls: signCls(torikomi), sub:'収支−報酬'},
-      {label:'代打ちROI',    val: daROI != null ? (daROI>=0?'+':'')+daROI+'%' : '—', cls: daROI!=null?(daROI>=0?'pos':'neg'):'', sub:'(収支−報酬)÷報酬'},
-      {label:'仕事量ROI',    val: shiROI != null ? (shiROI>=0?'+':'')+shiROI+'%' : '—', cls: shiROI!=null?(shiROI>=0?'pos':'neg'):'', sub:'(仕事量−報酬)÷報酬'},
-      {label:'報酬÷収支',    val: hoshuRitsu != null ? hoshuRitsu+'%' : '—', cls:'', sub:'勝ち分のうち報酬割合'},
-      {label:'報酬÷仕事量',  val: hoshuShigoto != null ? hoshuShigoto+'%' : '—', cls:'', sub:'期待値に対する報酬率'},
-      {label:'平均持玉比率', val: avgMochi != null ? avgMochi+'%' : '—', cls:'', sub:'V列から集計'},
-      {label:'現金投資合計', val: d.genkinInvest ? '¥'+Math.round(d.genkinInvest).toLocaleString('ja-JP') : '¥0', cls:'', sub:'W列合計'},
-      {label:'控除合計',     val: d.koujo ? '¥'+Math.round(d.koujo).toLocaleString('ja-JP') : '¥0', cls: d.koujo > 0 ? 'neg' : '', sub:'X列合計'},
-    ];
-
-    return `<div class="an-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <div style="display:flex;align-items:center;gap:8px;">
-          <div class="an-card-title" style="margin-bottom:0;">${escapeHtml(name)}</div>
-          <span class="rc-uchi-badge ${isOwner?'owner':''}">${isOwner?'自分':'代打ち'}</span>
-        </div>
-        <div class="rc-kosshi ${pos?'pos':'neg'}">${(d.total>=0?'+':'')}${Math.round(d.total).toLocaleString('ja-JP')}</div>
-      </div>
-      ${makeStatGrid(baseItems)}
-      ${dauchiItems.length ? `<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--rule);">
-        <div class="an-card-title" style="margin-bottom:8px;">代打ち指標</div>
-        ${makeStatGrid(dauchiItems)}
-      </div>` : ''}
-    </div>`;
+// 開いたときに出す、くわしい数字
+function analysisStatItems(d, tab) {
+  const winRate = d.count ? Math.round(d.wins / d.count * 100) : 0;
+  const jikyu = d.jikanMin ? Math.round(d.total / (d.jikanMin / 60)) : null;
+  const un = calcAggregateUnPercent(d.unStat);
+  const mochi = d.mochiRatioW > 0 ? Math.round(d.mochiRatioV / d.mochiRatioW * 100) : null;
+  const items = [
+    {label:'総収支',       val: fmtYen(d.total),   cls: signCls(d.total)},
+    {label:'仕事量合計',   val: fmtYen(d.shigoto), cls: signCls(d.shigoto)},
+    {label:'収支−仕事量',  val: fmtYen(d.total - d.shigoto), cls: signCls(d.total - d.shigoto)},
+    {label:'実時給',       val: jikyu != null ? fmtYen(jikyu) : '—', cls: signCls(jikyu)},
+    {label:'平均期待時給', val: d.avgKitai != null ? fmtYen(d.avgKitai) : '—', cls: kitaiCls(d.avgKitai)},
+    {label:'稼働時間',     val: d.jikanMin ? (d.jikanMin / 60).toFixed(1) + 'h' : '—', cls:''},
+    {label:'勝率',         val: winRate + '%', cls: winRate >= 50 ? 'pos' : 'neg'},
+    {label:'平均運%',      val: un != null ? un + '%' : '—', cls: un == null ? '' : un >= 100 ? 'pos' : un >= 70 ? '' : 'neg'},
+    {label:'平均持玉比率', val: mochi != null ? mochi + '%' : '—', cls:''},
+  ];
+  if (tab === 'kishu') items.push({label:'平均回転率', val: d.kaitenW ? (d.kaitenV / d.kaitenW).toFixed(2) + '回/千円' : '—', cls:'info'});
+  return items;
+}
+// 代打ちだけに出す指標
+function dauchiStatItems(d) {
+  const pct = (a, b) => b > 0 ? Math.round(a / b * 100) : null;
+  const text = (v, sign) => v == null ? '—' : (sign && v >= 0 ? '+' : '') + v + '%';
+  const roi = pct(d.total - d.hoshu, d.hoshu), workRoi = pct(d.shigoto - d.hoshu, d.hoshu);
+  return [
+    {label:'報酬合計',     val: plainYen(d.hoshu), cls:'warn'},
+    {label:'代打ちROI',    val: text(roi, true), cls: signCls(roi), sub:'(収支−報酬)÷報酬'},
+    {label:'仕事量ROI',    val: text(workRoi, true), cls: signCls(workRoi), sub:'(仕事量−報酬)÷報酬'},
+    {label:'報酬÷収支',    val: text(pct(d.hoshu, d.total)), cls:'', sub:'勝ち分のうち報酬割合'},
+    {label:'報酬÷仕事量',  val: text(pct(d.hoshu, d.shigoto)), cls:'', sub:'期待値に対する報酬率'},
+    {label:'現金投資合計', val: plainYen(d.genkinInvest), cls:''},
+    {label:'控除合計',     val: plainYen(d.koujo), cls: d.koujo > 0 ? 'neg' : ''},
+  ];
+}
+function renderAnalysisGroups() {
+  const el = document.getElementById('an-groups');
+  if (!el) return;
+  const records = getPeriodRecords();
+  const sortable = currentAnTab === 'kishu' || currentAnTab === 'shop';
+  document.getElementById('an-sort-row').hidden = !sortable;
+  if (!records.length) { el.innerHTML = '<div class="empty">該当する記録がありません</div>'; return; }
+  if (currentAnTab === 'day') { el.innerHTML = analysisDaysHtml(records); return; }
+  const groups = sortAnalysisGroups(aggregateAnalysis(records, ANALYSIS_KEYS[currentAnTab], buildMachineTotal1RMap(MASTERS.kishus || [])), currentAnTab, analysisSort);
+  const byKitai = sortable && analysisSort === 'kitai';
+  const max = Math.max(...groups.map(g => Math.abs(g.net)), 1);
+  el.innerHTML = groups.map(g => {
+    const cls = g.net >= 0 ? 'pos' : 'neg';
+    const name = currentAnTab === 'month' ? monthLabel(g.key) : g.key;
+    const main = byKitai ? `<b>${g.avgKitai != null ? plainYen(g.avgKitai) + '/時' : '—'}</b>` : `<b class="${cls}">${signedYen(g.net)}</b>`;
+    const sub = `${g.count}件　` + (byKitai ? '実取り分 ' + signedYen(g.net) : '理論 ' + signedYen(g.workNet));
+    return `<details class="an-group"><summary>
+        <span class="an-name">${escapeHtml(name)}<small>${sub}</small></span>${main}
+        ${byKitai ? '' : `<i class="an-bar ${cls}" style="width:${Math.max(1, Math.round(Math.abs(g.net) / max * 100))}%"></i>`}
+      </summary>
+      ${makeStatGrid(analysisStatItems(g, currentAnTab))}
+      ${currentAnTab === 'uchi' && !isOwnerName(g.key) ? `<div class="event-group">代打ち指標</div>${makeStatGrid(dauchiStatItems(g))}` : ''}
+    </details>`;
   }).join('');
 }
 
@@ -3192,80 +3076,8 @@ function getPeriodRecords() {
   return filterAnalysisRecords(ALL_RECORDS, analysisFilter);
 }
 
-function groupBy(recs, key) {
-  const map = {};
-  recs.forEach(r => {
-    const k = r[key] || '不明';
-    if (!map[k]) map[k] = {total:0, count:0, wins:0, kitais:[]};
-    map[k].total += (r.kosshi||0);
-    map[k].count++;
-    if ((r.kosshi||0) > 0) map[k].wins++;
-    if (!isTrialRecord(r) && r.kitaiJikyu != null && r.kitaiJikyu !== '') map[k].kitais.push(r.kitaiJikyu);
-  });
-  return Object.entries(map).sort((a,b) => b[1].total - a[1].total);
-}
-
-function renderRankList(elId, entries) {
-  const el = document.getElementById(elId);
-  if (!entries.length) { el.innerHTML = '<div class="empty" style="padding:20px">データなし</div>'; return; }
-  const maxAbs = Math.max(...entries.map(e => Math.abs(e[1].total)), 1);
-  el.innerHTML = entries.slice(0,8).map(([name, d], i) => {
-    const pos = d.total >= 0;
-    const barW = Math.round(Math.abs(d.total)/maxAbs*100);
-    const wr = Math.round(d.wins/d.count*100);
-    return `<div class="rank-row">
-      <div class="rank-num">${i+1}</div>
-      <div class="rank-name">
-        <div>${escapeHtml(name)}</div>
-        <div class="rank-sub">${d.count}戦 勝率${wr}%</div>
-        <div class="rank-bar-wrap"><div class="rank-bar ${pos?'':'neg'}" style="width:${barW}%"></div></div>
-      </div>
-      <div class="rank-val ${pos?'pos':'neg'}">${(d.total>=0?'+':'')}${Math.round(d.total).toLocaleString('ja-JP')}</div>
-    </div>`;
-  }).join('');
-}
-
-function renderKitaiList(elId, entries) {
-  const el = document.getElementById(elId);
-  if (!entries.length) { el.innerHTML = '<div class="empty" style="padding:20px">データなし</div>'; return; }
-  const max = Math.max(...entries.map(e => Math.abs(e[1].avg)), 1);
-  el.innerHTML = entries.slice(0,8).map(([name,d],i) => {
-    const cls = kitaiCls(d.avg);
-    const barW = Math.round(Math.abs(d.avg)/max*100);
-    return `<div class="rank-row">
-      <div class="rank-num">${i+1}</div>
-      <div class="rank-name">
-        <div>${escapeHtml(name)}</div>
-        <div class="rank-sub">${d.count}件</div>
-        <div class="rank-bar-wrap"><div class="rank-bar" style="width:${barW}%"></div></div>
-      </div>
-      <div class="rank-val ${cls}">${(d.avg>=0?'+':'')}${Math.round(d.avg).toLocaleString('ja-JP')}円</div>
-    </div>`;
-  }).join('');
-}
-
-function renderOverall() {
+function renderUnDistribution() {
   const recs = getPeriodRecords();
-  renderRankList('rank-kishu', groupBy(recs, 'kishu'));
-  renderRankList('rank-shop',  groupBy(recs, 'shop'));
-
-  // 期待時給（加重平均）
-  const byKishu = {}, byShop = {};
-  recs.filter(r => !isTrialRecord(r) && r.kitaiJikyu != null && r.kitaiJikyu !== '').forEach(r => {
-    const min = jikanToMin(r.jikan);
-    [byKishu, byShop].forEach((map, i) => {
-      const k = i===0 ? r.kishu : r.shop;
-      if (!k) return;
-      if (!map[k]) map[k] = {w:0, v:0, count:0};
-      map[k].w += min; map[k].v += r.kitaiJikyu * min; map[k].count++;
-    });
-  });
-  const toKitaiEntries = map => Object.entries(map)
-    .map(([k,v]) => [k, {avg: v.w ? v.v/v.w : 0, count: v.count}])
-    .sort((a,b) => b[1].avg - a[1].avg);
-  renderKitaiList('rank-kitai-kishu', toKitaiEntries(byKishu));
-  renderKitaiList('rank-kitai-shop',  toKitaiEntries(byShop));
-
   // 運%分布（加重平均）※小数値（例:1.05）は正規化して使用
   const total1RMap = buildMachineTotal1RMap(MASTERS.kishus || []);
   const unValues = [];
@@ -3282,6 +3094,7 @@ function renderOverall() {
     unStat.validCount += 1;
     unValues.push(parts.soRounds / parts.rironR * 100);
   });
+  document.getElementById('un-block').hidden = !unValues.length;
   if (!unValues.length) return;
   const avg = calcAggregateUnPercent(unStat) || 0;
   const over100 = unValues.filter(un => un >= 100).length;
@@ -3304,11 +3117,13 @@ function renderOverall() {
 // 設定タブ
 // =============================================
 let MASTERS = {shops:[], kishus:[], uchis:[]};
-let currentSetTab = 'shop';
+let currentSetTab = 'kishu';
 let editingShopIdx  = null;
 let editingKishuIdx = null;
 let editingUchiIdx  = null;
-let currentMakerFilter = 'all'; // 機種マスタ メーカーフィルタ
+let kishuSearchTerm = '';
+let kishuMakerFilter = new Set();
+const KISHU_MAKER_LIST = ['SANKYO','京楽','ニューギン','SANYO','平和','サミー','SanseiR&D','DAIICHI','藤商事','大都技研','その他'];
 
 async function loadMasters() {
   try {
@@ -3319,12 +3134,17 @@ async function loadMasters() {
 }
 
 function switchSetTab(tab) {
+  const tabs = ['kishu','shop','uchi','event-note'];
+  if (!tabs.includes(tab)) tab = 'kishu';
   currentSetTab = tab;
-  const tabs = ['shop','kishu','uchi','event-note'];
-  // マスタ編集は報酬・設定タブの中にある
-  document.querySelectorAll('#tab-hoshu .an-tab').forEach((el,i) => el.classList.toggle('active', tabs[i] === tab));
-  document.querySelectorAll('#tab-hoshu .an-section').forEach(el => el.classList.remove('active'));
-  document.getElementById('set-'+tab).classList.add('active');
+  document.querySelectorAll('#tab-master .an-tab').forEach(el => {
+    const name = el.getAttribute ? el.getAttribute('data-set-tab') : (el.dataset ? el.dataset.setTab : '');
+    el.classList.toggle('active', name === tab);
+  });
+  tabs.forEach(name => {
+    const sec = document.getElementById('set-' + name);
+    if (sec && sec.classList) sec.classList.toggle('active', name === tab);
+  });
   renderSetting();
 }
 
@@ -3336,49 +3156,85 @@ function renderSetting() {
   buildRoundsGrid();
 }
 
+// 入力欄は「＋追加」か行の「編集」を押したときだけ出す
+let formReturnScroll = null; // 入力欄を開く前に見ていた位置
+function setFormVisible(type, visible) {
+  const form = document.getElementById('set-' + type + '-form');
+  if (!form) return;
+  if (visible && form.hidden) formReturnScroll = currentScrollTop();
+  const closing = !visible && !form.hidden;
+  form.hidden = !visible;
+  if (!closing || formReturnScroll === null) return;
+  // 閉じたら、押した行が見えていた位置へ戻す
+  try { window.scrollTo(0, formReturnScroll); } catch (e) {}
+  formReturnScroll = null;
+}
+
+// メーカー名の表示（SanseiR&D は表示だけ Sansei、未設定は空文字）
+function makerLabel(maker) {
+  const value = maker == null ? '' : String(maker);
+  if (!value) return '未設定';
+  return value === 'SanseiR&D' ? 'Sansei' : value;
+}
+
 // ---------- 店 ----------
 function renderShopList() {
-  const fee=document.getElementById('shop-fee');
-  fee.disabled=MASTERS.shops.length>0 && MASTERS.shops.every(s=>s.feePct===undefined);
-  fee.options[0].textContent=fee.disabled?'旧GAS・未対応':'0%';
+  const fee = document.getElementById('shop-fee');
+  if (fee && fee.options) {
+    fee.disabled = MASTERS.shops.length > 0 && MASTERS.shops.every(s => s.feePct === undefined);
+    fee.options[0].textContent = fee.disabled ? '旧GAS・未対応' : '0%';
+  }
   const el = document.getElementById('set-shop-list');
-  if (!MASTERS.shops.length) { el.innerHTML = '<div class="empty" style="padding:16px">データなし</div><button class="set-btn-add" onclick="newShop()">＋ 店を追加</button>'; return; }
-  el.innerHTML = MASTERS.shops.map((s,i) => `
-    <div class="set-row ${editingShopIdx===i?'selected':''}">
-      <div class="set-row-name">
-        <div>${escapeHtml(s.name)}</div>
-        <div class="set-row-sub">${s.feePct===undefined ? "換金率 "+Number(s.kokan)+"玉/100円" : "額面 "+Number(s.kokan)+"玉 ／ "+Number(s.feePct)+"% ／ 実質 "+(s.kokan/(1-Number(s.feePct||0)/100)).toFixed(3)+"玉"}</div>
-      </div>
+  if (!el) return;
+  const addBtn = '<button type="button" class="set-btn-add" onclick="newShop()">＋ 店を追加</button>';
+  if (!MASTERS.shops.length) { el.innerHTML = '<div class="empty" style="padding:16px">データなし</div>' + addBtn; return; }
+  const rows = MASTERS.shops.map((s, i) => {
+    const sub = s.feePct === undefined
+      ? '換金率 ' + escapeHtml(Number(s.kokan)) + '玉/100円'
+      : '額面 ' + escapeHtml(Number(s.kokan)) + '玉 ／ ' + escapeHtml(Number(s.feePct)) + '% ／ 実質 ' +
+        escapeHtml((s.kokan / (1 - Number(s.feePct || 0) / 100)).toFixed(3)) + '玉';
+    return `<div class="set-row ${editingShopIdx === i ? 'selected' : ''}">
+      <div class="set-row-name"><div>${escapeHtml(s.name)}</div><div class="set-row-sub">${sub}</div></div>
       <div class="set-row-actions">
-        <button class="set-icon-btn edit" onclick="editShop(${i})">編集</button>
-        <button class="set-icon-btn del"  onclick="deleteShop(${i})">削除</button>
-      </div>
-    </div>`).join('') + `<button class="set-btn-add" onclick="newShop()">＋ 店を追加</button>`;
+        <button type="button" class="set-icon-btn edit" onclick="editShop(${i})">編集</button>
+        <button type="button" class="set-icon-btn del" onclick="deleteShop(${i})">削除</button>
+      </div></div>`;
+  }).join('');
+  el.innerHTML = addBtn + rows;
 }
 
 function newShop() {
   editingShopIdx = null;
   document.getElementById('set-shop-form-title').textContent = '新規追加';
-  document.getElementById('shop-name').value  = '';
-  document.getElementById('shop-kokan').value = ''; document.getElementById('shop-fee').value='0';showRealRate();
+  document.getElementById('shop-name').value = '';
+  document.getElementById('shop-kokan').value = '';
+  document.getElementById('shop-fee').value = '0';
+  showRealRate();
+  setFormVisible('shop', true);
   renderShopList();
+  const form = document.getElementById('set-shop-form');
+  if (form && form.scrollIntoView) form.scrollIntoView({behavior:'instant', block:'start'});
 }
 
 function editShop(i) {
   editingShopIdx = i;
   const s = MASTERS.shops[i];
   document.getElementById('set-shop-form-title').textContent = '編集：' + s.name;
-  document.getElementById('shop-name').value  = s.name;
-  document.getElementById('shop-kokan').value = s.kokan; document.getElementById('shop-fee').value=String(s.feePct||0);showRealRate();
+  document.getElementById('shop-name').value = s.name;
+  document.getElementById('shop-kokan').value = s.kokan;
+  document.getElementById('shop-fee').value = String(s.feePct || 0);
+  showRealRate();
+  setFormVisible('shop', true);
   renderShopList();
-  document.getElementById('set-shop-form').scrollIntoView({behavior:'smooth'});
+  const form = document.getElementById('set-shop-form');
+  if (form && form.scrollIntoView) form.scrollIntoView({behavior:'instant', block:'start'});
 }
 
 function deleteShop(i) {
   showConfirm(`「${MASTERS.shops[i].name}」を削除しますか？`, async () => {
     if (!await runWrite('set-shop',null,'店を削除しました',
         () => persistShopList(MASTERS.shops.filter((_,j)=>i!==j)), '削除中…')) return;
-    newShop();
+    cancelSetEdit('shop');
   });
 }
 
@@ -3386,23 +3242,42 @@ async function saveShop() {
   const name  = document.getElementById('shop-name').value.trim();
   const kokan = parseFloat(document.getElementById('shop-kokan').value);
   if (!name) { alert('店名を入力してください'); return; }
-  if(!Number.isFinite(kokan)||kokan<=0)return alert('額面交換率を確認してください');
-  const shops=MASTERS.shops.slice();
-  const feePct=Number(document.getElementById('shop-fee').value);
-  shops[editingShopIdx??shops.length]={name,kokan,feePct};
-  if (shops.some((s,i)=>i!==(editingShopIdx??shops.length-1) && s.name===name)) return alert('同名の店が登録済みです');
+  if (!Number.isFinite(kokan) || kokan <= 0) return alert('額面交換率を確認してください');
+  const shops = MASTERS.shops.slice();
+  const feePct = Number(document.getElementById('shop-fee').value);
+  shops[editingShopIdx ?? shops.length] = {name, kokan, feePct};
+  if (shops.some((s,i) => i !== (editingShopIdx ?? shops.length-1) && s.name === name)) return alert('同名の店が登録済みです');
   if (!await runWrite('set-shop','shop-save', '「'+name+'」を保存しました', () => persistShopList(shops))) return;
   editingShopIdx = null;
-  document.getElementById('shop-name').value  = '';
-  document.getElementById('shop-kokan').value = ''; document.getElementById('shop-fee').value='0';showRealRate();
+  document.getElementById('shop-name').value = '';
+  document.getElementById('shop-kokan').value = '';
+  document.getElementById('shop-fee').value = '0';
+  showRealRate();
   document.getElementById('set-shop-form-title').textContent = '新規追加';
+  setFormVisible('shop', false);
   renderShopList();
 }
 
 function cancelSetEdit(type) {
-  if (type==='shop')  { editingShopIdx  = null; document.getElementById('set-shop-form-title').textContent  = '新規追加'; document.getElementById('shop-name').value=''; document.getElementById('shop-kokan').value=''; }
-  if (type==='kishu') { editingKishuIdx = null; document.getElementById('set-kishu-form-title').textContent = '新規追加'; clearKishuForm(); }
-  if (type==='uchi')  { editingUchiIdx  = null; document.getElementById('set-uchi-form-title').textContent  = '新規追加'; document.getElementById('uchi-name').value=''; }
+  if (type === 'shop') {
+    editingShopIdx = null;
+    document.getElementById('set-shop-form-title').textContent = '新規追加';
+    document.getElementById('shop-name').value = '';
+    document.getElementById('shop-kokan').value = '';
+    document.getElementById('shop-fee').value = '0';
+    showRealRate();
+  }
+  if (type === 'kishu') {
+    editingKishuIdx = null;
+    document.getElementById('set-kishu-form-title').textContent = '新規追加';
+    clearKishuForm();
+  }
+  if (type === 'uchi') {
+    editingUchiIdx = null;
+    document.getElementById('set-uchi-form-title').textContent = '新規追加';
+    document.getElementById('uchi-name').value = '';
+  }
+  setFormVisible(type, false);
   renderShopList(); renderKishuList(); renderUchiList();
 }
 
@@ -3418,57 +3293,71 @@ function buildRoundsGrid() {
     </div>`).join('');
 }
 
-function renderKishuList() {
-  // メーカーフィルタチップス描画
-  const filterEl = document.getElementById('set-kishu-maker-filter');
-  if (filterEl) {
-    const allMakers = [...new Set(MASTERS.kishus.map(k => k.maker || '').filter(Boolean))];
-    const chips = ['all', ...allMakers];
-    filterEl.innerHTML = allMakers.length
-      ? `<div class="maker-filter-row">${chips.map(m =>
-          `<div class="chip ${currentMakerFilter===m?'active':''}" onclick="setMakerFilter('${escapeHtml(m)}')">${m==='all'?'すべて':escapeHtml(m)}</div>`
-        ).join('')}</div>`
-      : '';
-  }
-
-  const el = document.getElementById('set-kishu-list');
-  // フィルタ適用（実インデックスを保持）
-  const filtered = MASTERS.kishus
-    .map((k, i) => ({k, i}))
-    .filter(({k}) => currentMakerFilter === 'all' || k.maker === currentMakerFilter);
-
-  // 「＋ 機種を追加」ボタンを先頭に配置
-  let html = `<button class="set-btn-add" onclick="newKishu()" style="margin-bottom:6px;">＋ 機種を追加</button>`;
-  if (!filtered.length) {
-    html += '<div class="empty" style="padding:16px">データなし</div>';
-  } else {
-    html += filtered.map(({k, i}) => `
-      <div class="set-row ${editingKishuIdx===i?'selected':''}">
-        <div class="set-row-name">
-          <div>${escapeHtml(k.name)}</div>
-          <div class="set-row-sub">${k.maker ? k.maker+' / ' : ''}初当 1/${k.hatsua} 平連 ${k.heiren} 平均出玉 ${k.heikin}</div>
-        </div>
-        <div class="set-row-actions">
-          <button class="set-icon-btn edit" onclick="editKishu(${i})">編集</button>
-          <button class="set-icon-btn del"  onclick="deleteKishu(${i})">削除</button>
-        </div>
-      </div>`).join('');
-  }
-  el.innerHTML = html;
+function kishuMakerOptions() {
+  const present = new Set((MASTERS.kishus || []).map(k => String((k && k.maker) || '')));
+  const extra = [...present].filter(m => m && !KISHU_MAKER_LIST.includes(m));
+  return [...KISHU_MAKER_LIST, ...extra, ''];
 }
 
-// メーカーフィルタ切替
-function setMakerFilter(maker) {
-  currentMakerFilter = maker;
+function renderKishuMakerFilter() {
+  const filterEl = document.getElementById('set-kishu-maker-filter');
+  if (!filterEl) return;
+  filterEl.innerHTML = kishuMakerOptions().map(m => {
+    const selected = kishuMakerFilter.has(m);
+    return `<button type="button" class="chip${selected ? ' active' : ''}" aria-pressed="${selected ? 'true' : 'false'}" onclick="toggleKishuMaker('${encodeActionArg(m)}')">${escapeHtml(makerLabel(m))}</button>`;
+  }).join('');
+}
+
+function filteredKishus() {
+  const term = String(kishuSearchTerm || '').trim().toLowerCase();
+  return (MASTERS.kishus || []).map((k, i) => ({ k, i })).filter(({ k }) => {
+    const name = String((k && k.name) || '').toLowerCase();
+    if (term && !name.includes(term)) return false;
+    if (kishuMakerFilter.size && !kishuMakerFilter.has(String((k && k.maker) || ''))) return false;
+    return true;
+  });
+}
+
+function renderKishuList() {
+  renderKishuMakerFilter();
+  const el = document.getElementById('set-kishu-list');
+  if (!el) return;
+  const filtered = filteredKishus();
+  const addBtn = '<button type="button" class="set-btn-add" onclick="newKishu()">＋ 機種を追加</button>';
+  if (!filtered.length) {
+    el.innerHTML = '<div class="empty" style="padding:16px">該当する機種はありません</div>' + addBtn;
+    return;
+  }
+  const rows = filtered.map(({ k, i }) => `
+    <div class="set-row ${editingKishuIdx === i ? 'selected' : ''}">
+      <div class="set-row-name">
+        <div>${escapeHtml(k.name)}</div>
+        <div class="set-row-sub">${k.maker ? escapeHtml(makerLabel(k.maker)) + ' / ' : ''}初当 1/${escapeHtml(k.hatsua)} 平連 ${escapeHtml(k.heiren)} 平均出玉 ${escapeHtml(k.heikin)}</div>
+      </div>
+      <div class="set-row-actions">
+        <button type="button" class="set-icon-btn edit" onclick="editKishu(${i})">編集</button>
+        <button type="button" class="set-icon-btn del" onclick="deleteKishu(${i})">削除</button>
+      </div>
+    </div>`).join('');
+  el.innerHTML = addBtn + rows;
+}
+
+function onKishuSearch(value) {
+  kishuSearchTerm = value || '';
   renderKishuList();
 }
 
+function toggleKishuMaker(makerEnc) {
+  const maker = decodeURIComponent(makerEnc);
+  if (kishuMakerFilter.has(maker)) kishuMakerFilter.delete(maker);
+  else kishuMakerFilter.add(maker);
+  renderKishuList();
+}
 
 // 編集中の機種の実測時速を、時間効率の欄の下に出す
 function renderKishuSpeed(k) {
   const el = document.getElementById('kishu-jisoku-actual');
   if (!el) return;
-  // 機種一覧の AC〜AF 列（GASが記録の送信・機種の保存のたびに作り直す）
   const has = k && Number(k.jisokuActual) > 0;
   el.hidden = !has;
   if (has) {
@@ -3481,14 +3370,16 @@ function clearKishuForm() {
   document.getElementById('kishu-save-status').textContent = '';
   renderKishuSpeed(null);
   ['kishu-name','kishu-heikin','kishu-total','kishu-total1r','kishu-jikan','kishu-hatsua','kishu-heiren'].forEach(id => {
-    document.getElementById(id).value = '';
+    const el = document.getElementById(id);
+    if (el) el.value = '';
   });
   const makerEl = document.getElementById('kishu-maker');
   if (makerEl) makerEl.value = '';
-  for (let i=0;i<10;i++) {
-    const b = document.getElementById('r-balls-'+i);
-    const c = document.getElementById('r-count-'+i);
-    if(b) b.value=''; if(c) c.value='';
+  for (let i = 0; i < 10; i++) {
+    const b = document.getElementById('r-balls-' + i);
+    const c = document.getElementById('r-count-' + i);
+    if (b) b.value = '';
+    if (c) c.value = '';
   }
 }
 
@@ -3496,7 +3387,10 @@ function newKishu() {
   editingKishuIdx = null;
   document.getElementById('set-kishu-form-title').textContent = '新規追加';
   clearKishuForm();
+  setFormVisible('kishu', true);
   renderKishuList();
+  const form = document.getElementById('set-kishu-form');
+  if (form && form.scrollIntoView) form.scrollIntoView({behavior:'instant', block:'start'});
 }
 
 function editKishu(i) {
@@ -3504,62 +3398,71 @@ function editKishu(i) {
   editingKishuIdx = i;
   const k = MASTERS.kishus[i];
   document.getElementById('set-kishu-form-title').textContent = '編集：' + k.name;
-  document.getElementById('kishu-name').value   = k.name;
+  document.getElementById('kishu-name').value = k.name;
   document.getElementById('kishu-heikin').value = k.heikin;
-  document.getElementById('kishu-total').value  = k.total;
-  document.getElementById('kishu-total1r').value= k.total1R;
-  document.getElementById('kishu-jikan').value  = k.jikan;
+  document.getElementById('kishu-total').value = k.total;
+  document.getElementById('kishu-total1r').value = k.total1R;
+  document.getElementById('kishu-jikan').value = k.jikan;
   document.getElementById('kishu-hatsua').value = k.hatsua;
   document.getElementById('kishu-heiren').value = k.heiren;
   renderKishuSpeed(k);
   const makerEl = document.getElementById('kishu-maker');
   if (makerEl) makerEl.value = k.maker || '';
-  (k.rounds||[]).forEach((r,j) => {
-    const b = document.getElementById('r-balls-'+j);
-    const c = document.getElementById('r-count-'+j);
-    if(b) b.value = r.balls||'';
-    if(c) c.value = r.name ? parseInt(r.name) : '';
+  (k.rounds || []).forEach((r, j) => {
+    const b = document.getElementById('r-balls-' + j);
+    const c = document.getElementById('r-count-' + j);
+    if (b) b.value = r.balls || '';
+    if (c) c.value = r.name ? parseInt(r.name) : '';
   });
+  setFormVisible('kishu', true);
   renderKishuList();
-  document.getElementById('set-kishu-form').scrollIntoView({behavior:'smooth'});
+  const form = document.getElementById('set-kishu-form');
+  if (form && form.scrollIntoView) form.scrollIntoView({behavior:'instant', block:'start'});
 }
 
 function deleteKishu(i) {
   showConfirm(`「${MASTERS.kishus[i].name}」を削除しますか？`, async () => {
     if (!await runWrite('set-kishu',null,'機種を削除しました',
         () => saveMaster('kishus',MASTERS.kishus.filter((_,j)=>j!==i)), '削除中…')) return;
-    newKishu();
+    cancelSetEdit('kishu');
   });
+}
+
+function buildKishuFromForm() {
+  const rawName = document.getElementById('kishu-name').value.trim();
+  const name = isTrialKishuName(rawName) ? TRIAL_KISHU_NAME : rawName;
+  if (!name) { alert('機種名を入力してください'); return null; }
+  const rounds = [];
+  for (let i = 0; i < 10; i++) {
+    const balls = parseFloat(document.getElementById('r-balls-' + i).value);
+    const cnt = parseFloat(document.getElementById('r-count-' + i).value);
+    if (balls > 0 && cnt > 0) rounds.push({balls, name: cnt + 'R'});
+  }
+  const makerEl = document.getElementById('kishu-maker');
+  const obj = isTrialKishuName(name) ? { ...TRIAL_KISHU_MASTER } : {
+    name,
+    maker: makerEl ? makerEl.value || '' : '',
+    heikin: parseFloat(document.getElementById('kishu-heikin').value) || 0,
+    total: parseFloat(document.getElementById('kishu-total').value) || 0,
+    total1R: parseFloat(document.getElementById('kishu-total1r').value) || 0,
+    jikan: parseFloat(document.getElementById('kishu-jikan').value) || 0,
+    hatsua: parseFloat(document.getElementById('kishu-hatsua').value) || 0,
+    heiren: parseFloat(document.getElementById('kishu-heiren').value) || 0,
+    rounds,
+  };
+  return { name, obj };
 }
 
 async function saveKishu() {
   const button = document.getElementById('kishu-save');
   const status = document.getElementById('kishu-save-status');
-  if (button.disabled) return;
-  const rawName = document.getElementById('kishu-name').value.trim();
-  const name = isTrialKishuName(rawName) ? TRIAL_KISHU_NAME : rawName;
-  if (!name) { alert('機種名を入力してください'); return; }
-  const rounds = [];
-  for(let i=0;i<10;i++) {
-    const balls = parseFloat(document.getElementById('r-balls-'+i).value);
-    const cnt   = parseFloat(document.getElementById('r-count-'+i).value);
-    if (balls > 0 && cnt > 0) rounds.push({balls, name: cnt+'R'});
-  }
-  const makerEl = document.getElementById('kishu-maker');
-  const obj = isTrialKishuName(name) ? { ...TRIAL_KISHU_MASTER } : {
-    name,
-    maker:   makerEl ? makerEl.value || '' : '',
-    heikin:  parseFloat(document.getElementById('kishu-heikin').value)||0,
-    total:   parseFloat(document.getElementById('kishu-total').value)||0,
-    total1R: parseFloat(document.getElementById('kishu-total1r').value)||0,
-    jikan:   parseFloat(document.getElementById('kishu-jikan').value)||0,
-    hatsua:  parseFloat(document.getElementById('kishu-hatsua').value)||0,
-    heiren:  parseFloat(document.getElementById('kishu-heiren').value)||0,
-    rounds,
-  };
+  if (button && button.disabled) return;
+  const form = buildKishuFromForm();
+  if (!form) return;
+  const { name, obj } = form;
   status.style.color = 'var(--minus)';
   const next = MASTERS.kishus.slice();
-  if (next.some((k,i) => i !== editingKishuIdx && String(k.name).trim() === name)) {
+  if (next.some((k, i) => i !== editingKishuIdx && String(k.name).trim() === name)) {
     status.textContent = '同じ機種名が登録済みです。一覧の「編集」から変更してください。';
     return;
   }
@@ -3575,31 +3478,37 @@ async function saveKishu() {
   clearKishuForm();
   status.style.color = 'var(--plus)';
   status.textContent = '「' + name + '」を保存しました';
+  setFormVisible('kishu', false);
   renderKishuList();
 }
 
 // ---------- 打ち手 ----------
 function renderUchiList() {
   const el = document.getElementById('set-uchi-list');
-  if (!MASTERS.uchis.length) { el.innerHTML = '<div class="empty" style="padding:16px">データなし</div><button class="set-btn-add" onclick="newUchi()">＋ 打ち手を追加</button>'; return; }
-  el.innerHTML = MASTERS.uchis.map((u,i) => `
-    <div class="set-row ${editingUchiIdx===i?'selected':''}">
+  if (!el) return;
+  const addBtn = '<button type="button" class="set-btn-add" onclick="newUchi()">＋ 打ち手を追加</button>';
+  if (!MASTERS.uchis.length) { el.innerHTML = '<div class="empty" style="padding:16px">データなし</div>' + addBtn; return; }
+  el.innerHTML = addBtn + MASTERS.uchis.map((u, i) => `
+    <div class="set-row ${editingUchiIdx === i ? 'selected' : ''}">
       <div class="set-row-name">
         <div>${escapeHtml(u.name)}</div>
         <div class="set-row-sub">${escapeHtml(u.type)}</div>
       </div>
       <div class="set-row-actions">
-        <button class="set-icon-btn edit" onclick="editUchi(${i})">編集</button>
-        <button class="set-icon-btn del"  onclick="deleteUchi(${i})">削除</button>
+        <button type="button" class="set-icon-btn edit" onclick="editUchi(${i})">編集</button>
+        <button type="button" class="set-icon-btn del" onclick="deleteUchi(${i})">削除</button>
       </div>
-    </div>`).join('') + `<button class="set-btn-add" onclick="newUchi()">＋ 打ち手を追加</button>`;
+    </div>`).join('');
 }
 
 function newUchi() {
   editingUchiIdx = null;
   document.getElementById('set-uchi-form-title').textContent = '新規追加';
   document.getElementById('uchi-name').value = '';
+  setFormVisible('uchi', true);
   renderUchiList();
+  const form = document.getElementById('set-uchi-form');
+  if (form && form.scrollIntoView) form.scrollIntoView({behavior:'instant', block:'start'});
 }
 
 function editUchi(i) {
@@ -3608,15 +3517,17 @@ function editUchi(i) {
   document.getElementById('set-uchi-form-title').textContent = '編集：' + u.name;
   document.getElementById('uchi-name').value = u.name;
   document.getElementById('uchi-type').value = u.type;
+  setFormVisible('uchi', true);
   renderUchiList();
-  document.getElementById('set-uchi-form').scrollIntoView({behavior:'smooth'});
+  const form = document.getElementById('set-uchi-form');
+  if (form && form.scrollIntoView) form.scrollIntoView({behavior:'instant', block:'start'});
 }
 
 function deleteUchi(i) {
   showConfirm(`「${MASTERS.uchis[i].name}」を削除しますか？`, async () => {
     if (!await runWrite('set-uchi',null,'打ち手を削除しました',
         () => saveMaster('uchis',MASTERS.uchis.filter((_,j)=>j!==i)), '削除中…')) return;
-    newUchi();
+    cancelSetEdit('uchi');
   });
 }
 
@@ -3624,12 +3535,11 @@ async function saveUchi() {
   const name = document.getElementById('uchi-name').value.trim();
   const type = document.getElementById('uchi-type').value;
   if (!name) { alert('名前を入力してください'); return; }
-
   const next = MASTERS.uchis.slice();
-  if (next.some((u,i)=>i!==editingUchiIdx && u.name===name)) return alert('同名の打ち手が登録済みです');
+  if (next.some((u,i) => i !== editingUchiIdx && u.name === name)) return alert('同名の打ち手が登録済みです');
   const oldName = next[editingUchiIdx]?.name;
   next[editingUchiIdx ?? next.length] = {name, type};
-  if (!await runWrite('set-uchi','uchi-save','「'+name+'」を保存しました',async () => {
+  if (!await runWrite('set-uchi','uchi-save','「'+name+'」を保存しました', async () => {
     if (oldName && oldName !== name) {
       await postChange({action:'renameUchi',oldName,newName:name});
       ALL_RECORDS.forEach(r => { if (r.uchi === oldName) r.uchi = name; });
@@ -3643,6 +3553,7 @@ async function saveUchi() {
   editingUchiIdx = null;
   document.getElementById('set-uchi-form-title').textContent = '新規追加';
   document.getElementById('uchi-name').value = '';
+  setFormVisible('uchi', false);
   renderUchiList();
 }
 
@@ -3686,7 +3597,7 @@ async function saveMaster(key, data) {
   await postChange({action:'saveMaster', key, data});
   MASTERS[key] = data;
   saveCache({...MASTERS, records:ALL_RECORDS});
-  tabDirty.hoshu = false;
+  tabDirty.master = false;
 }
 
 // =============================================
@@ -3776,8 +3687,8 @@ function rerenderAll() {
   if (currentTab === 'analysis') renderAnalysis();
   if (currentTab === 'records')  { if (recordsMode === 'analysis') renderAnalysis(); else render(); }
   if (currentTab === 'events')   renderEventsTab();
+  if (currentTab === 'master')   renderSetting();
   if (currentTab === 'settle')   renderSettle();
-  if (currentTab === 'hoshu')    renderHoshuTab();
 }
 
 // 下から出るシート（日別詳細・貯玉の換金・カード詳細・請求一覧）
@@ -3921,26 +3832,15 @@ function calcEffectiveKitaiWeight(soKaiten, machineHourlyRate) {
 }
 
 // =============================================
-// 報酬履歴（報酬・設定タブの上半分）
-// ALL_RECORDSから「日付×打ち手」でまとめる。まとめ方・合計は純関数にする
+// 報酬履歴の計算（精算の「くわしく」で使う）
+// ALL_RECORDSから「日付×打ち手」でまとめる
 // =============================================
-const REWARD_HISTORY_FILTER_KEY = 'rewardHistoryFilter';
-
-// 絞り込みの初期値。保存値が読めなくても既定値で動く
-let rewardHistoryFilter = Object.assign({ month: 'all', uchi: 'all' }, readRewardHistoryFilter() || {});
-
-function readRewardHistoryFilter() {
-  try {
-    const raw = localStorage.getItem(REWARD_HISTORY_FILTER_KEY);
-    return raw ? JSON.parse(raw) : null;
-  } catch (e) { return null; }
-}
-function saveRewardHistoryFilter(filter) {
-  try { localStorage.setItem(REWARD_HISTORY_FILTER_KEY, JSON.stringify(filter)); } catch (e) {}
+function finiteNum(value) {
+  const n = Number(value);
+  return Number.isFinite(n) ? n : 0;
 }
 
-// 自分以外の記録を 日付×打ち手 でまとめる
-// 報酬はまとまりの合計（最後の行にだけ金額が入り、他の行は0）
+// 自分以外の記録を 日付×打ち手 でまとめる（数値でない値は0扱い）
 function buildRewardHistory(records) {
   const groups = new Map();
   (Array.isArray(records) ? records : []).forEach(r => {
@@ -3955,164 +3855,30 @@ function buildRewardHistory(records) {
       hoshu: 0, koujo: 0, sagitama: 0, genkinInvest: 0, count: 0,
     });
     const g = groups.get(key);
-    g.hoshu        += (r.hoshu || 0);
-    g.koujo        += (r.koujo || 0);
-    g.sagitama     += (r.sagitama || 0);
-    g.genkinInvest += (r.genkinInvest || 0);
+    g.hoshu        += finiteNum(r.hoshu);
+    g.koujo        += finiteNum(r.koujo);
+    g.sagitama     += finiteNum(r.sagitama);
+    g.genkinInvest += finiteNum(r.genkinInvest);
     g.count        += 1; // 台数（その日の稼働行数）
   });
   // 新しい日付順（同じ日は打ち手名順）
   return [...groups.values()].sort((a, b) =>
     b.date.localeCompare(a.date) || String(a.uchi).localeCompare(String(b.uchi), 'ja'));
 }
-// 月・打ち手で絞り込む
-function filterRewardHistory(groups, filter) {
-  const f = filter || {};
-  return (Array.isArray(groups) ? groups : []).filter(g => {
-    if (!g) return false;
-    if (f.month && f.month !== 'all' && g.month !== f.month) return false;
-    if (f.uchi  && f.uchi  !== 'all' && g.uchi  !== f.uchi)  return false;
-    return true;
-  });
-}
-// 絞り込みの選択肢（報酬対象のまとまりにあるものだけ）
-function buildRewardHistoryFilterOptions(groups) {
-  const list = Array.isArray(groups) ? groups : [];
-  return {
-    months: [...new Set(list.map(g => g.month).filter(Boolean))].sort().reverse(),
-    uchis:  [...new Set(list.map(g => g.uchi).filter(Boolean))].sort((a, b) => String(a).localeCompare(String(b), 'ja')),
-  };
-}
-function normalizeRewardHistoryFilter(filter, options) {
-  const f = filter || {};
-  const opt = options || { months: [], uchis: [] };
-  const months = Array.isArray(opt.months) ? opt.months : [];
-  const uchis  = Array.isArray(opt.uchis)  ? opt.uchis  : [];
-  return {
-    month: months.includes(f.month) ? f.month : 'all',
-    uchi:  uchis.includes(f.uchi)   ? f.uchi  : 'all',
-  };
-}
-// 打ち手ごとに分ける（表示中の期間＝絞り込み後のまとまりから作る）
-// hoshu・koujo は打ち手ごとの合計、days はその人の稼働日数
-function groupRewardHistoryByUchi(groups) {
-  const map = new Map();
-  (Array.isArray(groups) ? groups : []).forEach(g => {
-    if (!g) return;
-    if (!map.has(g.uchi)) map.set(g.uchi, {
-      uchi: g.uchi, hoshu: 0, koujo: 0, sagitama: 0, genkinInvest: 0, days: 0, groups: [],
-    });
-    const d = map.get(g.uchi);
-    d.hoshu        += g.hoshu;
-    d.koujo        += g.koujo;
-    d.sagitama     += g.sagitama;
-    d.genkinInvest += g.genkinInvest;
-    d.days         += 1;
-    d.groups.push(g);
-  });
-  return [...map.values()].sort((a, b) => String(a.uchi).localeCompare(String(b.uchi), 'ja'));
-}
-// 月ごとの小計（報酬・控除）と打ち手別合計（表示中＝絞り込み後のまとまりから作る）
-function summarizeRewardHistory(groups) {
-  const list = Array.isArray(groups) ? groups : [];
-  const byMonth = {}, byUchi = {};
-  list.forEach(g => {
-    if (!g) return;
-    if (!byMonth[g.month]) byMonth[g.month] = { hoshu: 0, koujo: 0, count: 0 };
-    byMonth[g.month].hoshu += g.hoshu;
-    byMonth[g.month].koujo += g.koujo;
-    byMonth[g.month].count += 1;
-    if (!byUchi[g.uchi]) byUchi[g.uchi] = { hoshu: 0, koujo: 0, sagitama: 0, genkinInvest: 0, count: 0 };
-    byUchi[g.uchi].hoshu        += g.hoshu;
-    byUchi[g.uchi].koujo        += g.koujo;
-    byUchi[g.uchi].sagitama     += g.sagitama;
-    byUchi[g.uchi].genkinInvest += g.genkinInvest;
-    byUchi[g.uchi].count        += g.count;
-  });
-  const total = Object.values(byMonth).reduce((t, m) => {
-    t.hoshu += m.hoshu; t.koujo += m.koujo; return t;
-  }, { hoshu: 0, koujo: 0 });
-  return { byMonth, byUchi, total };
-}
 
-// 報酬履歴の絞り込みselectを、報酬対象のまとまりで作り直す
-function buildRewardHistoryFilters() {
-  const options = buildRewardHistoryFilterOptions(buildRewardHistory(ALL_RECORDS));
-  rewardHistoryFilter = normalizeRewardHistoryFilter(rewardHistoryFilter, options);
-  const monthSel = document.getElementById('rh-filter-month');
-  const uchiSel  = document.getElementById('rh-filter-uchi');
-  if (!monthSel || !uchiSel) return;
-  monthSel.innerHTML = '<option value="all">全期間</option>' +
-    options.months.map(m => `<option value="${m}">${m.replace('-','年')}月</option>`).join('');
-  uchiSel.innerHTML = '<option value="all">すべて</option>' +
-    options.uchis.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join('');
-  monthSel.value = rewardHistoryFilter.month;
-  uchiSel.value  = rewardHistoryFilter.uchi;
-}
-function onRewardHistoryFilterChange() {
-  const options = buildRewardHistoryFilterOptions(buildRewardHistory(ALL_RECORDS));
-  rewardHistoryFilter = normalizeRewardHistoryFilter({
-    month: document.getElementById('rh-filter-month').value,
-    uchi:  document.getElementById('rh-filter-uchi').value,
-  }, options);
-  saveRewardHistoryFilter(rewardHistoryFilter);
-  buildRewardHistoryFilters();
-  renderRewardHistory();
-}
-// 報酬0のまとまりは「0円（未達）」で出す
-function rewardHistoryYen(hoshu) {
-  return hoshu > 0 ? '¥' + Math.round(hoshu).toLocaleString('ja-JP') : '0円（未達）';
-}
-// 1人分の日付の一覧。月が変わるところへ小計を挟む
-function rewardHistoryDayRows(groups) {
-  const byMonth = summarizeRewardHistory(groups).byMonth;
-  let lastMonth = null;
-  return groups.map(g => {
-    let sub = '';
-    if (g.month !== lastMonth) {
-      lastMonth = g.month;
-      const m = byMonth[g.month] || { hoshu: 0, koujo: 0 };
-      sub = `<div class="rh-month-sub"><span>${g.month.replace('-','年')}月 小計</span><span>報酬 ¥${Math.round(m.hoshu).toLocaleString('ja-JP')}　控除 ¥${Math.round(m.koujo).toLocaleString('ja-JP')}</span></div>`;
-    }
-    return sub + `
-    <div class="rh-item">
-      <div class="rh-item-main">
-        <div class="rh-uchi">${escapeHtml(g.date)}</div>
-        <div class="rh-meta">差玉 ${(g.sagitama >= 0 ? '+' : '') + Math.round(g.sagitama).toLocaleString('ja-JP')}玉　${g.count}台</div>
-        <div class="rh-sub">控除 ¥${Math.round(g.koujo).toLocaleString('ja-JP')}　現金投資 ¥${Math.round(g.genkinInvest).toLocaleString('ja-JP')}</div>
-      </div>
-      <div class="rh-yen ${g.hoshu > 0 ? '' : 'zero'}">${rewardHistoryYen(g.hoshu)}</div>
-    </div>`;
-  }).join('');
-}
-// 報酬履歴：打ち手ごとの折りたたみ（初期は閉じる）
-function renderRewardHistory() {
-  const el = document.getElementById('reward-history-list');
-  if (!el) return;
-  const groups = filterRewardHistory(buildRewardHistory(ALL_RECORDS), rewardHistoryFilter);
-  if (!groups.length) { el.innerHTML = '<div class="empty" style="padding:20px">報酬履歴がありません</div>'; return; }
-  const total = summarizeRewardHistory(groups).total;
-  const byUchi = groupRewardHistoryByUchi(groups);
-  el.innerHTML = byUchi.map(d => `
-    <details class="rh-uchi-details">
-      <summary class="rh-uchi-summary">
-        <span class="rh-uchi-main">
-          <span class="rh-uchi-name">${escapeHtml(d.uchi)}</span>
-          <span class="rh-uchi-nums">報酬 ¥${Math.round(d.hoshu).toLocaleString('ja-JP')}　控除 ¥${Math.round(d.koujo).toLocaleString('ja-JP')}　${d.days}日</span>
-        </span>
-      </summary>
-      <div class="rh-uchi-body">${rewardHistoryDayRows(d.groups)}</div>
-    </details>`).join('') + `
-    <div class="rh-total"><span>合計（${byUchi.length}人）</span><span>報酬 ¥${Math.round(total.hoshu).toLocaleString('ja-JP')}　控除 ¥${Math.round(total.koujo).toLocaleString('ja-JP')}</span></div>`;
-}
-// 報酬・設定タブ全体（上半分＝報酬履歴、下半分＝設定・マスタ編集）
-function renderHoshuTab() {
-  renderRewardHistory();
-  renderSetting();
+// 精算1件分の「くわしく」値（記録が無い・数値でない場合は0扱い）
+function rewardDetailFor(history, date, uchi) {
+  const g = (Array.isArray(history) ? history : []).find(item => item && item.date === date && item.uchi === uchi);
+  return {
+    sagitama: g ? finiteNum(g.sagitama) : 0,
+    koujo: g ? finiteNum(g.koujo) : 0,
+    genkinInvest: g ? finiteNum(g.genkinInvest) : 0,
+    count: g ? finiteNum(g.count) : 0,
+  };
 }
 
 // =============================================
-// 報酬確定（報酬タブ）
+// 報酬確定（設定）
 // ・当日の打ち手別に差玉・期待時給・現金投資を集計
 // ・期待時給1800円以上→5千スタート、未満→1万スタート + 持ち玉控除
 // ・全打ち手分を自動でP列（hoshu）にまとめて書き込み
@@ -4209,7 +3975,7 @@ function hoshuStatusText(data) {
     (changed.length ? ' 再確定が必要: ' + changed.map(g => g.date + ' ' + g.uchi).join('、') : '') +
     ' 未確定 ' + pending.length + '件。';
 }
-// 報酬の確定状態：報酬・設定タブを開いたときに、その日のうちは保存分を使う
+// 報酬の確定状態：設定を開いたときに、その日のうちは保存分を使う
 async function refreshHoshuStatus(force) {
   const el = document.getElementById('auto-hoshu-status');
   if (!el) return;
@@ -4248,7 +4014,7 @@ async function doHoshuConfirm() {
     await loadInit(true);
     alert('再確定しました: ' + data.processed.length + '件');
   } catch (e) {
-    alert('再確定の完了を確認できません。報酬タブの状態を確認してから再試行してください。\n' + e.message);
+    alert('再確定の完了を確認できません。設定の状態を確認してから再試行してください。\n' + e.message);
   } finally {
     btn.disabled = false;
     btn.textContent = '再計算・再確定';
@@ -4298,11 +4064,20 @@ function deleteHoshuResult(id) {
 let cashServerReady=false;
 let stockRows = [], stockBalances = [], stockSelected = null, stockEditId = null;
 let stockLoadState = 'idle'; // idle / loading / ready / error
+let stockDetailsOpen = false; // 精算タブ内の貯玉詳細の開閉
 let stockGroupBy = 'shop', stockFilter = 'すべて', stockHideZero = true;
 let stockFilterOptions = ['すべて'];
 let stockRedeem = null;
 let cashSheetContext = null;
 let cashClaimBusy = false;
+
+function applyStockDetailsOpen() {
+  const details = document.getElementById('stock-details');
+  if (details) details.open = !!stockDetailsOpen;
+}
+function stockDetailsToggle(open) {
+  stockDetailsOpen = !!open;
+}
 
 function stockRedemptionPreview(amount, rate) {
   const yen = Number(amount);
@@ -4417,7 +4192,7 @@ function afterStockChanged() {
   if (typeof renderSettle === 'function' && currentTab === 'settle') renderSettle();
 }
 
-// 貯玉タブの更新ボタン（押したら必ず取り直す）
+// 精算タブ内の貯玉の更新ボタン（押したら必ず取り直す）
 async function stockReload() {
   const btn = document.getElementById('stock-reload-btn');
   if (btn) { btn.disabled = true; btn.textContent = '…'; }
@@ -4425,7 +4200,7 @@ async function stockReload() {
   finally { if (btn) { btn.disabled = false; btn.textContent = '更新'; } }
 }
 
-// 貯玉タブの表示切り替え
+// 精算タブ内の貯玉の表示切り替え
 function stockSetGroup(group) {
   stockGroupBy = group === 'person' ? 'person' : 'shop';
   stockFilter = 'すべて';
@@ -4486,7 +4261,7 @@ function stockRender() {
   const warningEl = document.getElementById('stock-warning');
   if (warningEl) {
     warningEl.innerHTML = anyUnset
-      ? '<div class="stock-warning">交換率未設定の店があります。設定のマスタ編集で換金率を設定してください。</div>'
+      ? '<div class="stock-warning">交換率未設定の店があります。マスタタブの店の編集で換金率を設定してください。</div>'
       : '';
   }
   if (stockLoadState === 'error' && !allItems.length) {
@@ -4602,7 +4377,7 @@ function openRedeemSheet(shopEnc, cardEnc) {
   const item = stockBalances.find(x => x.shop === shop && x.card === card) || { shop, card, balance: 0 };
   const balance = Number(item.balance) || 0;
   const info = stockShopInfo(shop);
-  if (!info.rateSet) { alert('交換率が未設定です。設定のマスタ編集で換金率を設定してください。'); return; }
+  if (!info.rateSet) { alert('交換率が未設定です。マスタタブの店の編集で換金率を設定してください。'); return; }
   const max = stockMaxRedeemAmount(balance, info.rate);
   if (max < 500) { alert('換金できる残高がありません'); return; }
   stockRedeem = { shop, card, rate: info.rate, feePct: info.feePct, balance, max };
@@ -4853,6 +4628,8 @@ async function stockVoid(index) {
 // =============================================
 let settleStatus = '未精算';
 let settleUchi = 'all';
+const settleMonthOpen = new Map();
+const settleDetailOpen = new Set();
 let PAY_STATE = { status: 'idle', startDate: '', paid: [], error: '' };
 let payLoadSeq = 0;
 
@@ -5025,8 +4802,9 @@ async function setRewardPaid(dateStr, uchi, amount, paid) {
 }
 
 function ensureSettleData() {
+  // 精算タブを開いたときは、貯玉と支払状況の両方を読み込む
   loadPayStore();
-  if (stockLoadState === 'idle' || (stockLoadState === 'error' && !stockRows.length)) stockLoad();
+  stockLoad();
 }
 
 function setSettleStatus(status) {
@@ -5043,11 +4821,110 @@ function formatSettleDate(dateStr) {
 }
 function yenText(n) { return Math.round(n).toLocaleString('ja-JP') + ' 円'; }
 
-function renderSettle() {
-  const listEl = document.getElementById('settle-list');
-  if (!listEl) return;
-  const groups = currentSettlementGroups();
-  // 打ち手の選択肢
+function settleMonthKey(g) {
+  return String((g && g.date) || '').slice(0, 7);
+}
+function settleMonthLabel(month) {
+  const parts = String(month || '').split('-');
+  if (parts.length !== 2) return String(month || '—');
+  return Number(parts[0]) + '年' + Number(parts[1]) + '月';
+}
+function settleMonthToggle(monthEnc, open) {
+  const month = decodeURIComponent(monthEnc);
+  settleMonthOpen.set(month, !!open);
+}
+function settleDetailKey(date, uchi) { return String(date || '') + '\u0001' + String(uchi || ''); }
+function settleDetailToggle(keyEnc, open) {
+  const key = decodeURIComponent(keyEnc);
+  if (open) settleDetailOpen.add(key);
+  else settleDetailOpen.delete(key);
+}
+
+function settlePayButton(g, dateEnc, uchiEnc) {
+  if (g.state === 'unknown') return '<button type="button" disabled>未確認</button>';
+  if (g.state === 'legacy') return '<button type="button" disabled>対象外</button>';
+  if (g.paidEntry) return `<button type="button" class="done" onclick="openPayConfirm('${dateEnc}','${uchiEnc}')">支払済</button>`;
+  if (g.reward <= 0) return '<button type="button" disabled>対象なし</button>';
+  if (g.unconfirmed) return '<button type="button" disabled>未確定</button>';
+  return `<button type="button" onclick="openPayConfirm('${dateEnc}','${uchiEnc}')">支払う</button>`;
+}
+
+function settleClaimRow(g, dateEnc, uchiEnc) {
+  if (!g.claims.length) return '';
+  const count = g.claims.length;
+  const remaining = g.claimUnpaid > 0 ? g.claims.filter(c => !c.paid).length : 0;
+  const amount = g.claimUnpaid > 0 ? g.claimUnpaid : g.claimTotal;
+  return `<div class="settle-due claim">
+    <span>途中換金<small>${count}回${count > 1 && g.claimUnpaid > 0 ? ' ／ 残り' + remaining + '件' : ''}</small></span>
+    <b>${escapeHtml(yenText(amount))}</b>
+    <button type="button" class="${g.claimUnpaid > 0 ? '' : 'done'}" onclick="openSettleClaims('${dateEnc}','${uchiEnc}')">${g.claimUnpaid > 0 ? '回収する' : '回収済'}</button>
+  </div>`;
+}
+
+// 精算1件の「くわしく」（差玉・控除・現金投資・台数）
+function settleDetailHtml(g, history) {
+  const d = rewardDetailFor(history, g.date, g.uchi);
+  const sag = Math.round(d.sagitama);
+  const key = settleDetailKey(g.date, g.uchi);
+  const open = settleDetailOpen.has(key) ? ' open' : '';
+  const sagCls = sag > 0 ? 'pos' : sag < 0 ? 'neg' : '';
+  return `<details class="settle-detail"${open} ontoggle="settleDetailToggle('${encodeActionArg(key)}', this.open)">
+    <summary>くわしく<small>${escapeHtml((g.shops || []).join('・') || '—')}</small></summary>
+    <div class="settle-more-grid">
+      <div class="detail-item"><div class="detail-label">差玉</div><div class="detail-val num ${sagCls}">${sag >= 0 ? '+' : ''}${sag.toLocaleString('ja-JP')}玉</div></div>
+      <div class="detail-item"><div class="detail-label">控除</div><div class="detail-val num">${escapeHtml(plainYen(d.koujo))}</div></div>
+      <div class="detail-item"><div class="detail-label">現金投資</div><div class="detail-val num">${escapeHtml(plainYen(d.genkinInvest))}</div></div>
+      <div class="detail-item"><div class="detail-label">台数</div><div class="detail-val num">${Math.round(d.count).toLocaleString('ja-JP')}台</div></div>
+    </div>
+  </details>`;
+}
+
+function settleItemHtml(g, history) {
+  const dateEnc = encodeActionArg(g.date), uchiEnc = encodeActionArg(g.uchi);
+  const changed = g.amountChanged
+    ? `<span class="changed">金額変更あり（保存 ${escapeHtml(yenText(g.paidAmount))} ／ 現在 ${escapeHtml(yenText(g.reward))}）要確認</span>` : '';
+  const payBtn = settlePayButton(g, dateEnc, uchiEnc);
+  return `<div class="stock-panel settle-panel">
+    <div class="settle-due">
+      <span><strong>${escapeHtml(formatSettleDate(g.date))}　${escapeHtml(g.uchi)}</strong><small>報酬　${g.count ? g.count + '台' : '記録なし'}${g.legacy ? '　管理対象外' : ''}</small>${changed}</span>
+      <b>${escapeHtml(yenText(g.reward))}</b>
+      ${payBtn}
+    </div>
+    ${settleClaimRow(g, dateEnc, uchiEnc)}
+    ${settleDetailHtml(g, history)}
+  </div>`;
+}
+
+function settleMonthGroupsHtml(visible, history) {
+  const byMonth = new Map();
+  visible.forEach(g => {
+    const month = settleMonthKey(g);
+    if (!byMonth.has(month)) byMonth.set(month, []);
+    byMonth.get(month).push(g);
+  });
+  const months = [...byMonth.keys()].sort().reverse();
+  months.forEach((month, index) => {
+    if (!settleMonthOpen.has(month)) settleMonthOpen.set(month, index === 0);
+  });
+  return months.map(month => {
+    const list = byMonth.get(month);
+    const total = list.reduce((sum, g) => sum + finiteNum(g.reward), 0);
+    const open = settleMonthOpen.get(month) === true ? ' open' : '';
+    const rows = list.map(g => settleItemHtml(g, history)).join('');
+    return `<details class="settle-month"${open} ontoggle="settleMonthToggle('${encodeActionArg(month)}', this.open)">
+      <summary><span>${escapeHtml(settleMonthLabel(month))}<small>${list.length}件</small></span><b>${escapeHtml(yenText(total))}</b></summary>
+      <div class="settle-month-body">${rows}</div>
+    </details>`;
+  }).join('');
+}
+
+function renderSettleList(visible, history) {
+  if (!visible.length) return '<div class="empty">該当する精算はありません</div>';
+  if (settleStatus === '未精算') return visible.map(g => settleItemHtml(g, history)).join('');
+  return settleMonthGroupsHtml(visible, history);
+}
+
+function updateSettleControls(groups) {
   const uchiSel = document.getElementById('settle-uchi-filter');
   const uchis = [...new Set(groups.map(g => g.uchi))].sort((a, b) => a.localeCompare(b, 'ja'));
   if (settleUchi !== 'all' && !uchis.includes(settleUchi)) settleUchi = 'all';
@@ -5055,13 +4932,14 @@ function renderSettle() {
     uchiSel.innerHTML = '<option value="all">全員</option>' + uchis.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join('');
     uchiSel.value = settleUchi;
   }
-  // 状態ボタン
   const statusIds = { '未精算': 'settle-status-open', '完了': 'settle-status-done', 'すべて': 'settle-status-all' };
   Object.entries(statusIds).forEach(([label, id]) => {
     const btn = document.getElementById(id);
     if (btn) btn.setAttribute('aria-pressed', String(settleStatus === label));
   });
-  const selected = groups.filter(g => settleUchi === 'all' || g.uchi === settleUchi);
+}
+
+function updateSettleSummary(selected) {
   const unpaidEl = document.getElementById('settle-unpaid');
   if (unpaidEl) {
     if (PAY_STATE.status === 'ready') unpaidEl.innerHTML = settlementUnpaidReward(selected).toLocaleString('ja-JP') + '<small>円</small>';
@@ -5073,7 +4951,6 @@ function renderSettle() {
     const claimsKnown = stockLoadState === 'ready' || stockRows.length > 0;
     claimsEl.innerHTML = claimsKnown ? settlementClaimDue(selected).toLocaleString('ja-JP') + '<small>円</small>' : '—';
   }
-  // 警告
   const warnEl = document.getElementById('settle-warning');
   if (warnEl) {
     const msgs = [];
@@ -5083,43 +4960,27 @@ function renderSettle() {
     warnEl.hidden = !msgs.length;
     warnEl.textContent = msgs.join(' ');
   }
-  // 絞り込み
-  const visible = groups.filter(g => {
+}
+
+function filterSettleGroups(groups) {
+  return groups.filter(g => {
     if (settleUchi !== 'all' && g.uchi !== settleUchi) return false;
     if (settleStatus === '未精算') return g.outstanding;
     if (settleStatus === '完了') return !g.outstanding && (g.paidEntry || g.claimPaidCount > 0);
     return true;
   });
-  if (!visible.length) {
-    listEl.innerHTML = '<div class="empty">該当する精算はありません</div>';
-    return;
-  }
-  listEl.innerHTML = visible.map(g => {
-    const dateEnc = encodeActionArg(g.date), uchiEnc = encodeActionArg(g.uchi);
-    let payBtn = '';
-    if (g.state === 'unknown') payBtn = '<button type="button" disabled>未確認</button>';
-    else if (g.state === 'legacy') payBtn = '<button type="button" disabled>対象外</button>';
-    else if (g.paidEntry) payBtn = `<button type="button" class="done" onclick="openPayConfirm('${dateEnc}','${uchiEnc}')">支払済</button>`;
-    else if (g.reward <= 0) payBtn = '<button type="button" disabled>対象なし</button>';
-    else if (g.unconfirmed) payBtn = '<button type="button" disabled>未確定</button>';
-    else payBtn = `<button type="button" onclick="openPayConfirm('${dateEnc}','${uchiEnc}')">支払う</button>`;
-    const changed = g.amountChanged
-      ? `<span class="changed">金額変更あり（保存 ${yenText(g.paidAmount)} ／ 現在 ${yenText(g.reward)}）要確認</span>` : '';
-    const claimRow = g.claims.length ? `<div class="settle-due claim">
-        <span>途中換金<small>${g.claims.length}回${g.claims.length > 1 && g.claimUnpaid > 0 ? ' ／ 残り' + g.claims.filter(c => !c.paid).length + '件' : ''}</small></span>
-        <b>${yenText(g.claimUnpaid > 0 ? g.claimUnpaid : g.claimTotal)}</b>
-        <button type="button" class="${g.claimUnpaid > 0 ? '' : 'done'}" onclick="openSettleClaims('${dateEnc}','${uchiEnc}')">${g.claimUnpaid > 0 ? '回収する' : '回収済'}</button>
-      </div>` : '';
-    return `<div class="stock-panel settle-panel">
-      <div class="stock-panel-title"><span>${escapeHtml(formatSettleDate(g.date))}　${escapeHtml(g.uchi)}</span><small>${escapeHtml(g.shops.join('・') || '—')}</small></div>
-      <div class="settle-due">
-        <span>代打ち報酬<small>${g.count ? g.count + '台' : '記録なし'}${g.legacy ? '　管理対象外' : ''}</small>${changed}</span>
-        <b>${yenText(g.reward)}</b>
-        ${payBtn}
-      </div>
-      ${claimRow}
-    </div>`;
-  }).join('');
+}
+
+function renderSettle() {
+  const listEl = document.getElementById('settle-list');
+  if (!listEl) return;
+  applyStockDetailsOpen();
+  const groups = currentSettlementGroups();
+  updateSettleControls(groups);
+  const selected = groups.filter(g => settleUchi === 'all' || g.uchi === settleUchi);
+  updateSettleSummary(selected);
+  const history = buildRewardHistory(ALL_RECORDS);
+  listEl.innerHTML = renderSettleList(filterSettleGroups(groups), history);
 }
 
 function openSettlement() {

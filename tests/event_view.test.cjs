@@ -110,7 +110,7 @@ context.item = { date: '2026-10-10', store: 'A店', event: '取材X', area: '大
 const itemHtml = call('renderEventItem(item)');
 assert.ok(itemHtml.includes('推測される公約'), '公約を表示');
 assert.ok(itemHtml.includes('未判定'), '未判定タグを表示');
-assert.ok(itemHtml.includes('data-full="公約テキスト"'), '全文を保持');
+assert.ok(itemHtml.includes('公約テキスト'), '開いたときは公約を全文出す');
 context.item = { date: '2026-10-10', store: 'A店', event: '取材Y', area: '大阪', source: 'auto', pledge: '', unjudged: false };
 assert.ok(!call('renderEventItem(item)').includes('推測される公約'), '公約が空なら出さない');
 
@@ -123,15 +123,47 @@ call(`
   AUTO_EVENTS = ['2026-11-15','2027-01-01','2026-12-30','2026-12-31']
     .map(date => ({date, store:'A店', event:'取材', source:'auto'}));
 `);
-const listDates = () => plain(call('getFilteredListEvents().map(item => item.date)'));
-assert.deepEqual(listDates(), ['2026-12-31','2027-01-01']);
 assert.equal(call("getDayEvents('2026-11-15').length"), 1);
 call("AUTO_EVENTS = AUTO_EVENTS.filter(e => e.date !== todayStr()); afterEventsLoaded()");
-assert.equal(call('selectedEventDate'), '2026-12-30');
-call("AUTO_EVENTS = AUTO_EVENTS.slice(0,1); afterEventsLoaded()");
-assert.deepEqual(listDates(), []);
-call("eventPeriod = 'all'");
-assert.deepEqual(listDates(), ['2026-11-15']);
+assert.equal(call('selectedEventDate'), '2026-12-30', '0件の日でも別の日へ移動しない');
+
+// --- 登録した店の照合（店マスタは略称で登録されている） ---
+for (const [registered, store, expected] of [
+  ['美原', 'HYPER ARROW 美原店', true],
+  ['羽曳野123', '123+N羽曳野店', true],
+  ['羽曳野123', '123＋N羽曳野店', true],
+  ['アロー松原', 'ARROW松原店', true],
+  ['アロー松原', '123+N松原店', false],
+  ['松原123', '123+N松原店', true],
+  ['松原123', 'グランキコーナ松原店', false],
+  ['マルハン松原', '123+N松原店', false],
+  ['イルサローネ東住吉', 'イル・サローネ東住吉', true],
+  ['イルサローネ東住吉', 'る・それいゆ大阪東住吉店', false],
+  ['', '美原店', false],
+]) {
+  context.pair = [registered, store];
+  assert.equal(call('isSameStore(pair[0], pair[1])'), expected, registered + ' と ' + store);
+}
+
+// --- 店ごとに1つへまとめ、店の情報は数えない ---
+context.dayList = [
+  { store: 'A店', event: '取材1', source: 'auto', unjudged: true },
+  { store: 'HYPER ARROW 美原店', event: '取材1', source: 'auto', unjudged: false },
+  { store: 'HYPER ARROW 美原店', event: '取材2', source: 'auto', unjudged: true, area: '堺市' },
+  { store: 'B店', event: '旧イベント日', kind: '旧イベント日', source: 'auto' },
+  { store: 'C店', event: '手入力', source: 'manual', unjudged: false },
+];
+const groups = plain(call("groupEventsByStore(dayList, [{ name: '美原' }])"));
+assert.deepEqual(groups.map(g => g.store), ['C店', 'A店', 'HYPER ARROW 美原店']);
+assert.deepEqual(groups.map(g => [g.registered, g.unjudged, g.items.length]), [[false, false, 1], [false, true, 1], [true, false, 2]]);
+assert.equal(groups[2].area, '堺市');
+
+// --- 日の選び方：1週間は今日から、月表示は日曜始まりの5週間。年をまたぐ ---
+const range = (sel, month) => plain(call(`eventRangeDays('${sel}', '2026-12-30', ${month})`));
+assert.deepEqual([range('2026-12-30', false)[0], range('2026-12-30', false)[6]], ['2026-12-30', '2027-01-05']);
+assert.equal(range('2027-01-06', false)[0], '2027-01-06');
+assert.equal(range('2026-12-29', false)[0], '2026-12-23');
+assert.deepEqual([range('2026-12-30', true)[0], range('2026-12-30', true).length], ['2026-12-27', 35]);
 
 // GASがエラーを返し旧データへ切り替わった場合、画面に警告を残す。
 context.gasFetch = async () => ({ json: async () => ({ success:false, error:'format' }) });
