@@ -421,6 +421,13 @@ dialog.modal-overlay::backdrop{background:rgba(1,6,21,.65);}
 .event-unjudged>summary{min-height:44px;display:flex;align-items:center;font-size:13px;color:var(--fg2);}
 .event-unjudged>summary::before{content:"";width:7px;height:7px;margin-right:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg);flex:none;}
 .event-unjudged[open]>summary::before{transform:rotate(45deg);}
+.cand-count{font-size:13px;color:var(--fg2);}
+.cand-tag{display:inline-block;margin-right:6px;padding:0 5px;border:1px solid currentColor;border-radius:4px;}
+.cand-tag.new{color:var(--gold);}.cand-tag.warn{color:var(--minus);}
+.cand-text{margin-top:8px;font-size:13px;color:var(--fg2);line-height:1.55;overflow-wrap:anywhere;}
+.cand-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;}
+.cand-actions a{display:inline-flex;align-items:center;min-height:44px;color:var(--gold);font-size:13px;}
+#cand-stage{margin-top:8px;}#cand-stage[hidden]{display:none;}
 .event-foot{display:flex;justify-content:space-between;gap:8px;}
 .event-item{border-left:2px solid var(--gold);padding:2px 0 2px 10px;margin:0 0 10px;overflow-wrap:anywhere;}
 .event-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;}
@@ -742,9 +749,16 @@ button.panel.event{width:100%;text-align:left;font:inherit;}
       <button type="button" class="an-tab" data-set-tab="event-note" onclick="switchSetTab('event-note')">イベント</button>
     </div>
     <div class="an-section active" id="set-kishu">
+      <div class="switch event-view" role="group" aria-label="機種の一覧">
+        <button type="button" id="kishu-view-reg" aria-pressed="true" onclick="setKishuView('reg')">登録済み</button>
+        <button type="button" id="kishu-view-cand" aria-pressed="false" onclick="setKishuView('cand')">機種候補</button>
+      </div>
       <div class="an-card kishu-search-row">
         <input class="set-input" id="set-kishu-search" type="search" placeholder="機種名で探す" aria-label="機種名で探す" oninput="onKishuSearch(this.value)">
         <div id="set-kishu-maker-filter" class="maker-filter-row" role="group" aria-label="メーカー（複数選べる）"></div>
+        <select class="an-filter-select" id="cand-stage" aria-label="候補の絞り込み" onchange="renderCandidateList()" hidden>
+          <option value="">導入済みの台</option><option value="new">新台（導入から30日以内）</option><option value="soon">導入前</option><option value="check">計算が合っていない台</option><option value="diff">登録値とちがう台（出玉の差は除く）</option>
+        </select>
       </div>
       <div class="an-card" id="set-kishu-form" hidden oninput="document.getElementById('kishu-save-status').textContent=''">
         <div class="an-card-title" id="set-kishu-form-title">新規追加</div>
@@ -789,6 +803,7 @@ button.panel.event{width:100%;text-align:left;font:inherit;}
         <div id="kishu-save-status" role="status" style="font-size:14px;overflow-wrap:anywhere"></div>
       </div>
       <div class="an-card" id="set-kishu-list"></div>
+      <div class="an-card" id="set-cand-list" hidden></div>
     </div>
     <div class="an-section" id="set-shop">
       <div class="an-card" id="set-shop-form" hidden>
@@ -3318,8 +3333,156 @@ function filteredKishus() {
   });
 }
 
+// ==== 機種候補（大リスト）の純関数（ここから）。App AとApp Bで同じ内容 ====
+const CANDIDATE_NEW_DAYS = 30; // 導入日から何日を「新台」とするか
+function candidateNumber(v) {
+  const n = Number(v);
+  return v !== '' && v !== null && v !== undefined && Number.isFinite(n) ? n : null;
+}
+// シート「機種候補」の1行を、画面で使う形にする。計算に使えない行は null
+function parseCandidate(row) {
+  if (!row || !row['正式名']) return null;
+  const hatsua = candidateNumber(row['初当たり']), heiren = candidateNumber(row['平均連']);
+  const total1R = candidateNumber(row['1Rトータル']), balls = candidateNumber(row['総出玉(初当たり1回)']);
+  if (!(hatsua > 0) || !(heiren > 0) || !(total1R > 0) || !(balls > 0)) return null;
+  const rounds = (Array.isArray(row['ラウンド内訳(JSON)']) ? row['ラウンド内訳(JSON)'] : [])
+    .filter(r => Array.isArray(r) && Number(r[0]) > 0 && Number(r[1]) > 0).slice(0, 10)
+    .map(r => ({ balls: Number(r[0]), name: Number(r[1]) + 'R' }));
+  const intro = /^\d{4}-\d{2}-\d{2}/.test(row['導入日']) ? String(row['導入日']).slice(0, 10) : '';
+  return { id: String(row['機種ID']), name: String(row['正式名']).trim(), maker: String(row['メーカー'] || ''), intro,
+    hatsua, heiren, total1R, balls, rounds, jikan: candidateNumber(row['時間効率(仮)']) || 0,
+    border: 250 * hatsua / balls, judge: String(row['判定'] || ''), note: String(row['サイトの備考'] || ''),
+    hint: String(row['合わない手がかり'] || '') };
+}
+function parseCandidates(rows) {
+  return (Array.isArray(rows) ? rows : []).map(parseCandidate).filter(Boolean);
+}
+// 導入日と今日（YYYY-MM-DD）から、soon＝導入前 / new＝新台 / ''＝それ以外
+function candidateStage(c, today) {
+  if (!c.intro) return '';
+  const days = Math.round((Date.parse(today) - Date.parse(c.intro)) / 864e5);
+  return days < 0 ? 'soon' : days <= CANDIDATE_NEW_DAYS ? 'new' : '';
+}
+// 新台→導入日の新しい順
+function sortCandidates(list, today) {
+  const rank = c => candidateStage(c, today) === 'new' ? 0 : 1;
+  return list.slice().sort((a, b) => rank(a) - rank(b) || b.intro.localeCompare(a.intro) || a.name.localeCompare(b.name, 'ja'));
+}
+// 機種一覧（登録する台）の1件にする
+function candidateToKishu(c) {
+  return { name: c.name, maker: c.maker, heikin: Math.round(c.balls / c.heiren), total: Math.round(c.hatsua / c.heiren * 1000) / 1000,
+    total1R: c.total1R, jikan: c.jikan, hatsua: c.hatsua, heiren: c.heiren, rounds: c.rounds.map(r => ({ ...r })) };
+}
+// 計算が合っていない候補の値を、そのまま登録して使っている台か
+function isProvisionalKishu(k, candidates) {
+  const c = k && candidates.find(x => x.name === k.name);
+  return !!c && c.judge === '要確認' && Math.abs(Number(k.total1R) - c.total1R) < 0.002;
+}
+// ==== 機種候補（大リスト）の純関数（ここまで） ====
+
+// ---------- 機種候補（大リスト） ----------
+let CANDIDATES = [];
+let kishuView = 'reg';       // reg＝登録済み / cand＝機種候補
+let candidateState = 'idle'; // idle / loading / done / failed
+let candidateError = '';
+
+function setKishuView(view) {
+  kishuView = view === 'cand' ? 'cand' : 'reg';
+  if (kishuView === 'cand') {
+    cancelSetEdit('kishu');
+    if (candidateState !== 'done') loadCandidates();
+  }
+  renderKishuList();
+}
+async function loadCandidates() {
+  if (candidateState === 'loading') return;
+  candidateState = 'loading';
+  renderCandidateList();
+  try {
+    CANDIDATES = parseCandidates((await stockApi(GAS_URL + '?action=listKishuCandidates')).items);
+    if (!CANDIDATES.length) throw new Error('一覧が空です');
+    candidateState = 'done';
+  } catch (e) {
+    candidateState = 'failed';
+    candidateError = e.message;
+  }
+  renderCandidateList();
+}
+// 登録値と候補の等価ボーダーの差（%）。登録が無ければ null
+// 出玉の見積もりだけの差は実践値で吸収されるので、1Rトータルも1%以上ちがうときだけ large にする
+function candidateDiff(c, k) {
+  const registered = k ? 250 * Number(k.hatsua) / (Number(k.heikin) * Number(k.heiren)) : NaN;
+  return registered > 0 && Number.isFinite(registered) ? {
+    border: registered, pct: (c.border / registered - 1) * 100,
+    large: Math.abs(c.border / registered - 1) >= 0.01 && Math.abs(c.total1R / Number(k.total1R) - 1) >= 0.01,
+  } : null;
+}
+function renderCandidateList() {
+  const el = document.getElementById('set-cand-list');
+  if (!el || kishuView !== 'cand') return;
+  if (candidateState === 'loading') { el.innerHTML = '<div class="loading">読み込み中…</div>'; return; }
+  if (candidateState === 'failed') {
+    el.innerHTML = `<div class="empty" style="padding:16px">機種候補を読めません（${escapeHtml(candidateError)}）</div><button type="button" class="set-btn-add" onclick="loadCandidates()">もう一度読む</button>`;
+    return;
+  }
+  const today = todayStr(), stage = document.getElementById('cand-stage').value;
+  const registered = new Map((MASTERS.kishus || []).map(k => [k.name, k]));
+  const term = String(kishuSearchTerm || '').normalize('NFKC').trim().toLowerCase();
+  const shown = sortCandidates(CANDIDATES, today).filter(c => {
+    if (term && !c.name.normalize('NFKC').toLowerCase().includes(term)) return false;
+    if (kishuMakerFilter.size && !kishuMakerFilter.has(c.maker)) return false;
+    if (stage === 'check') return c.judge === '要確認';
+    if (stage === 'diff') { const d = candidateDiff(c, registered.get(c.name)); return !!d && d.large; }
+    return stage ? candidateStage(c, today) === stage : candidateStage(c, today) !== 'soon';
+  });
+  el.innerHTML = `<div class="cand-count">${shown.length}機種</div>` + (shown.map(c => candidateRowHtml(c, registered.get(c.name), today)).join('') || '<div class="empty" style="padding:16px">該当する機種はありません</div>');
+}
+function candidateRowHtml(c, k, today) {
+  const stage = candidateStage(c, today), diff = candidateDiff(c, k);
+  const tags = [
+    stage === 'new' ? '<span class="cand-tag new">新台</span>' : '',
+    stage === 'soon' ? '<span class="cand-tag">導入前</span>' : '',
+    c.judge === '要確認' ? '<span class="cand-tag warn">仮の値</span>' : '',
+    k ? '<span class="cand-tag">登録済み</span>' : '',
+  ].join('');
+  const items = [
+    { label: '1Rトータル', val: '1/' + c.total1R.toFixed(2) }, { label: '平均連', val: c.heiren.toFixed(2) },
+    { label: '総出玉（初当たり1回）', val: Math.round(c.balls).toLocaleString('ja-JP') + '玉' },
+    { label: '導入日', val: c.intro ? c.intro.replace(/-/g, '/') : '—' },
+    { label: '時間効率（仮）', val: c.jikan ? c.jikan + '回' : '—' },
+  ];
+  if (diff) items.push({ label: '登録値のボーダー', val: diff.border.toFixed(1), sub: '候補は ' + (diff.pct >= 0 ? '+' : '') + diff.pct.toFixed(1) + '%' });
+  return `<details class="an-group"><summary>
+      <span class="an-name">${escapeHtml(c.name)}<small>${tags}1/${c.hatsua.toFixed(1)}　${escapeHtml(makerLabel(c.maker))}</small></span>
+      <b>${c.border.toFixed(1)}</b></summary>
+    ${makeStatGrid(items)}
+    <div class="cand-text">出玉　${escapeHtml(c.rounds.map(r => r.name + ' ' + r.balls + '玉').join('、') || '—')}</div>
+    ${c.judge === '幅あり' ? '<div class="cand-text">想定の割合を含むため、値に幅があります。</div>' : ''}
+    ${c.note ? `<div class="cand-text">備考　${escapeHtml(c.note)}</div>` : ''}
+    ${c.hint && c.judge === '要確認' ? `<div class="cand-text">計算が合わない手がかり　${escapeHtml(c.hint)}</div>` : ''}
+    <div class="cand-actions"><a href="https://pachinko-spec.info/?p=${encodeURIComponent(c.id)}" target="_blank" rel="noopener">出典を見る</a>
+      ${k ? '' : `<button type="button" class="set-btn-save" onclick="registerCandidate('${encodeActionArg(c.id)}')">登録する</button>`}</div>
+  </details>`;
+}
+async function registerCandidate(idEnc) {
+  const c = CANDIDATES.find(x => x.id === decodeURIComponent(idEnc));
+  if (!c) return;
+  if ((MASTERS.kishus || []).some(k => k.name === c.name)) { renderCandidateList(); return; }
+  await runWrite('set-kishu', null, '「' + c.name + '」を登録しました', () => saveMaster('kishus', [candidateToKishu(c), ...MASTERS.kishus]), '登録中…');
+  renderCandidateList();
+}
+
 function renderKishuList() {
   renderKishuMakerFilter();
+  for (const view of ['reg', 'cand']) {
+    const btn = document.getElementById('kishu-view-' + view);
+    if (btn && btn.setAttribute) btn.setAttribute('aria-pressed', String(kishuView === view));
+  }
+  for (const [id, view] of [['set-kishu-list', 'reg'], ['set-cand-list', 'cand'], ['cand-stage', 'cand']]) {
+    const box = document.getElementById(id);
+    if (box) box.hidden = kishuView !== view;
+  }
+  if (kishuView === 'cand') { renderCandidateList(); return; }
   const el = document.getElementById('set-kishu-list');
   if (!el) return;
   const filtered = filteredKishus();
@@ -3593,7 +3756,27 @@ async function saveEventNoteByIndex(index) {
   if (currentTab === 'events') { renderEventsTab(); tabDirty.events = false; }
 }
 
+// 機種一覧の保存は丸ごとの書き直しなので、App Aなどで変わっていたら読み直して止める
+async function assertKishusFresh() {
+  const fresh = await stockApi(GAS_URL + '?action=masters');
+  if (!Array.isArray(fresh.kishus) || !fresh.kishus.length) throw new Error('登録済みの機種を読めません');
+  const latest = ensureTrialKishuMasters(fresh.kishus);
+  const values = list => JSON.stringify(ensureTrialKishuMasters(list).map(k => [k.name, k.maker || '',
+    ...[k.heikin, k.total, k.total1R, k.jikan, k.hatsua, k.heiren].map(v => Number(v) || 0),
+    (k.rounds || []).map(r => [Number(r.balls) || 0, parseInt(r.name, 10) || 0])]));
+  if (values(latest) === values(MASTERS.kishus)) return;
+  const editing = editingKishuIdx === null ? null : MASTERS.kishus[editingKishuIdx].name;
+  MASTERS.kishus = latest;
+  saveCache({...MASTERS, records:ALL_RECORDS});
+  if (editing !== null) {
+    const index = latest.findIndex(k => k.name === editing);
+    editingKishuIdx = index >= 0 ? index : null;
+  }
+  renderKishuList();
+  throw new Error('ほかの画面で機種が変わっていたため、保存せずに読み直しました。もう一度操作してください');
+}
 async function saveMaster(key, data) {
+  if (key === 'kishus') await assertKishusFresh();
   await postChange({action:'saveMaster', key, data});
   MASTERS[key] = data;
   saveCache({...MASTERS, records:ALL_RECORDS});

@@ -10,38 +10,90 @@ const context = vm.createContext({
 });
 const run = s => vm.runInContext(s,context);
 run(html.match(/<script>([\s\S]*?)<\/script>/)[1]);
+// --- 機種候補（大リスト）：表の1行の読み取り、新台の判定、登録する形 ---
+const candStart = '// ==== 機種候補（大リスト）の純関数（ここから）', candEnd = '// ==== 機種候補（大リスト）の純関数（ここまで）';
+const cand = new Function(html.slice(html.indexOf(candStart), html.indexOf(candEnd)) + `
+  return { parseCandidate, parseCandidates, candidateStage, sortCandidates, candidateToKishu, isProvisionalKishu };`)();
+const sheetRow = (over = {}) => ({ '機種ID': 1, '正式名': 'テスト機', 'メーカー': '京楽', '導入日': '2026-12-01', '初当たり': 319.7, '平均連': 4,
+  '1Rトータル': 9.5, '総出玉(初当たり1回)': 4800, 'ラウンド内訳(JSON)': [[420, 3], [1400, 10]], '時間効率(仮)': 220, '判定': '一致', ...over });
+const one = cand.parseCandidate(sheetRow());
+assert.deepEqual(cand.candidateToKishu(one), { name: 'テスト機', maker: '京楽', heikin: 1200, total: 79.925, total1R: 9.5, jikan: 220,
+  hatsua: 319.7, heiren: 4, rounds: [{ balls: 420, name: '3R' }, { balls: 1400, name: '10R' }] });
+assert.equal(one.border.toFixed(2), (250 * 319.7 / 4800).toFixed(2));
+assert.equal(cand.parseCandidates([sheetRow(), sheetRow({ '平均連': '' }), sheetRow({ '正式名': '' }), null]).length, 1, '計算に使えない行は出さない');
+const stage = intro => cand.candidateStage({ intro }, '2026-12-25');
+assert.deepEqual(['2026-12-26', '2026-12-25', '2026-11-25', '2026-11-24', ''].map(stage), ['soon', 'new', 'new', '', '']);
+const doubtful = cand.parseCandidate(sheetRow({ '判定': '要確認' }));
+assert.equal(cand.isProvisionalKishu(cand.candidateToKishu(doubtful), [doubtful]), true);
+assert.equal(cand.isProvisionalKishu({ name: 'テスト機', total1R: 9.9 }, [doubtful]), false, '自分で入れた値には印を付けない');
+assert.equal(cand.isProvisionalKishu(cand.candidateToKishu(one), [one]), false);
+
+// 出玉の見積もりだけの差は「ちがう台」に入れない
+const large = (hatsua,heikin,heiren,total1R) => { context.k={hatsua,heikin,heiren,total1R}; return run("candidateDiff({border:16.65,total1R:9.32},k)").large; };
+assert.equal(large(319.7,1370,3.42,9.35),false);
+assert.equal(large(319.7,1150,4.05,9.6),true);
+assert.equal(run('candidateDiff({border:16},undefined)'),null);
 const writes = [], cache = [];
 context.saveCache = data => cache.push(data.kishus.length);
-context.gasFetch = (_,opt) => new Promise(resolve=>{
-  writes.push({data:JSON.parse(opt.body).data,finish:success=>resolve({ok:true,json:async()=>({success})})});
+let server = [{name:'試し打ち'}]; // シートにある機種一覧
+const readMasters = async()=>({ok:true,json:async()=>({success:true,kishus:server})});
+context.gasFetch = (url,opt) => /action=masters/.test(url) ? readMasters() : new Promise(resolve=>{
+  const data=JSON.parse(opt.body).data;
+  writes.push({data,finish:success=>{if(success&&Array.isArray(data)&&data.some(k=>k.name==='テスト機'))server=data;resolve({ok:true,json:async()=>({success})})}});
 });
+const tick = () => new Promise(resolve=>setImmediate(resolve)); // 保存前の読み直しを待つ
+run('MASTERS.kishus=ensureTrialKishuMasters([])');
 (async()=>{
   field('kishu-name').value='テスト機';
   field('r-count-0').value='10';
   const first=run('saveKishu()'), second=run('saveKishu()');
-  assert.deepEqual(writes.map(w=>w.data.length),[1]);
-  assert.equal(run('MASTERS.kishus.length'),0);
+  await tick();
+  assert.deepEqual(writes.map(w=>w.data.length),[2]);
+  assert.equal(run('MASTERS.kishus.length'),1);
   assert.equal(field('kishu-save').disabled,true);
   writes[0].finish(false);
   await Promise.all([first,second]);
   assert.equal(field('kishu-name').value,'テスト機');
   assert.equal(field('r-count-0').value,'10');
   assert.equal(field('kishu-save').disabled,false);
-  assert.equal(run('MASTERS.kishus.length'),0);
+  assert.equal(run('MASTERS.kishus.length'),1);
   assert.deepEqual(cache,[]);
   const retry=run('saveKishu()');
+  await tick();
   writes[1].finish(true);
   await retry;
   assert.equal(field('kishu-name').value,'');
   assert.match(field('kishu-save-status').textContent,/テスト機.*保存しました/);
-  assert.deepEqual(cache,[1]);
+  assert.deepEqual(cache,[2]);
   field('kishu-name').value='テスト機';
   await run('saveKishu()');
   assert.equal(writes.length,2);
   const edit=run('editingKishuIdx=0;saveKishu()');
+  await tick();
   writes[2].finish(true);
   await edit;
-  assert.deepEqual(cache,[1,1]);
+  assert.deepEqual(cache,[2,2]);
+  // App Aで台が増えていたら、送らずに読み直す。編集中の台は新しい位置へ移し、次の保存は通る。
+  server=[{name:'App Aで足した台'},...server];
+  field('kishu-name').value='テスト機';
+  field('kishu-heikin').value='1200';
+  await run('editingKishuIdx=0;saveKishu()');
+  assert.equal(writes.length,3,'古い一覧で上書きしない');
+  assert.match(field('write-status').textContent,/読み直しました/);
+  assert.equal(run('MASTERS.kishus[0].name'),'App Aで足した台');
+  assert.equal(run('MASTERS.kishus[editingKishuIdx].name'),'テスト機');
+  const again=run('saveKishu()');
+  await tick();
+  assert.deepEqual(Array.from(writes[3].data,k=>k.name).sort(),['App Aで足した台','テスト機','試し打ち'].sort());
+  writes[3].finish(true);
+  await again;
+  // 一覧を読めないときは保存しない
+  const keep=server;server=[];
+  field('kishu-name').value='別の台';
+  await run('editingKishuIdx=null;saveKishu()');
+  assert.equal(writes.length,4);
+  assert.equal(run('MASTERS.kishus.length'),3);
+  server=keep;
   // 同じ通信待ちの間に再度押しても、送信は1回だけ。
   context.saveCache=()=>{};
   context.renderUchiList=context.renderShopList=context.showRealRate=()=>{};
