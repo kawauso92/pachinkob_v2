@@ -209,6 +209,13 @@ kishuListHtml = el('set-kishu-list').innerHTML;
 assert.ok(kishuListHtml.includes('editKishu(1)') && kishuListHtml.includes('deleteKishu(1)'));
 assert.ok(!kishuListHtml.includes('editKishu(0)') && !kishuListHtml.includes('editKishu(2)'));
 
+// 登録していない候補も同じ一覧に出し、登録済みと同じ名前は二重に出さない
+call(`onKishuSearch(''); CANDIDATES = [{ id: 'c1', name: '候補だけの台', maker: 'SANKYO' }, { id: 'c2', name: '機種B', maker: 'SanseiR&D' }].map(c => ({ hatsua: 319, heiren: 3, balls: 4000, total1R: 9, border: 17, jikan: 200, intro: '2026-01-01', rounds: [], judge: '', note: '', hint: '', ...c })); renderKishuList();`);
+kishuListHtml = el('set-kishu-list').innerHTML;
+assert.ok(kishuListHtml.includes('全6台（登録済み5・未登録1）') && kishuListHtml.includes("registerCandidate('c1')") && !kishuListHtml.includes("registerCandidate('c2')"));
+assert.ok(kishuListHtml.includes('editKishu(4)'), '登録済みの編集はそのまま');
+call('CANDIDATES = []; renderKishuList();');
+
 // メーカーを複数選べる・何も選ばなければ全部
 call("onKishuSearch(''); toggleKishuMaker(encodeActionArg('SanseiR&D'));");
 kishuListHtml = el('set-kishu-list').innerHTML;

@@ -746,7 +746,7 @@ button.panel.event{width:100%;text-align:left;font:inherit;}
     <div class="an-section active" id="set-kishu">
       <div class="an-card" id="set-checked" hidden></div>
       <div class="switch event-view" role="group" aria-label="機種の一覧">
-        <button type="button" id="kishu-view-reg" aria-pressed="true" onclick="setKishuView('reg')">登録済み</button>
+        <button type="button" id="kishu-view-reg" aria-pressed="true" onclick="setKishuView('reg')">全台</button>
         <button type="button" id="kishu-view-cand" aria-pressed="false" onclick="setKishuView('cand')">機種候補</button>
       </div>
       <div class="an-card kishu-search-row">
@@ -3430,7 +3430,7 @@ async function loadCandidates() {
     candidateState = 'failed';
     candidateError = e.message;
   }
-  renderCandidateList();
+  renderKishuList();
 }
 // 登録値と候補の等価ボーダーの差（%）。登録が無ければ null
 // 出玉の見積もりだけの差は実践値で吸収されるので、1Rトータルも1%以上ちがうときだけ large にする
@@ -3607,6 +3607,14 @@ async function registerCandidate(idEnc) {
   renderCandidateList();
 }
 
+// 登録していない候補。「全台」の一覧で、登録済みの台の下に並べる（シートの登録は増やさない）
+function unregisteredCandidates() {
+  const names = new Set((MASTERS.kishus || []).map(k => k && k.name));
+  const term = String(kishuSearchTerm || '').normalize('NFKC').trim().toLowerCase();
+  return sortCandidates(CANDIDATES.filter(c => !names.has(c.name)
+    && (!term || c.name.normalize('NFKC').toLowerCase().includes(term))
+    && (!kishuMakerFilter.size || kishuMakerFilter.has(c.maker))), todayStr());
+}
 function renderKishuList() {
   renderKishuMakerFilter();
   renderRoundFix();
@@ -3625,8 +3633,13 @@ function renderKishuList() {
   if (!el) return;
   const filtered = filteredKishus();
   const addBtn = '<button type="button" class="set-btn-add" onclick="newKishu()">＋ 機種を追加</button>';
+  const others = unregisteredCandidates();
+  const note = candidateState === 'loading' ? '<div class="loading">残りの台を読み込み中…</div>'
+    : candidateState === 'failed' ? '<div class="empty" style="padding:16px">登録していない台を読めません</div><button type="button" class="set-btn-add" onclick="loadCandidates()">もう一度読む</button>' : '';
+  const count = `<div class="cand-count">全${filtered.length + others.length}台（登録済み${filtered.length}・未登録${others.length}）</div>`;
+  const rest = (others.length ? '<div class="cand-count">まだ登録していない台</div>' + others.map(c => candidateRowHtml(c, undefined, todayStr())).join('') : '') + note;
   if (!filtered.length) {
-    el.innerHTML = '<div class="empty" style="padding:16px">該当する機種はありません</div>' + addBtn;
+    el.innerHTML = addBtn + (others.length ? count : '<div class="empty" style="padding:16px">該当する機種はありません</div>') + rest;
     return;
   }
   const rows = filtered.map(({ k, i }) => `
@@ -3640,7 +3653,7 @@ function renderKishuList() {
         <button type="button" class="set-icon-btn del" onclick="deleteKishu(${i})">削除</button>
       </div>
     </div>`).join('');
-  el.innerHTML = addBtn + rows;
+  el.innerHTML = addBtn + count + rows + rest;
 }
 
 function onKishuSearch(value) {
