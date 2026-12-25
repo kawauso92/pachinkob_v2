@@ -12,13 +12,8 @@ assert.deepEqual(check('90:1 360:4', '90:2 180:2 360:4 900:10'), [], '1R出玉�
 assert.deepEqual(check('300:3', '300:3 300:2 1000:10'), [], '候補に同じ出玉が2つあり、どちらかと合えば正しい');
 assert.deepEqual([check('300:3', null), mistakes(null, null)], [[], []]);
 
-// 1年使っていない台：最近の記録がある台・大リストの台・試し打ちは消す対象にしない
-const unused = new Function('isTrialKishuName', html.slice(html.indexOf('function unusedKishus('), html.indexOf('function currentUnusedKishus(')) + 'return unusedKishus;')(n => n === '試し打ち');
-const kishus = ['使用中', '去年だけ', '記録なし', '候補の台', '試し打ち'].map(name => ({ name }));
-const records = [{ kishu: '使用中', date: '2025-12-25' }, { kishu: '去年だけ', date: '2025-12-24' }];
-const names = (r, c) => unused(kishus, r, c, '2026-12-25').map(k => k.name);
-assert.deepEqual(names(records, [{ name: '候補の台' }]), ['去年だけ', '記録なし']);
-assert.deepEqual([names([], [{ name: '候補の台' }]), names(records, [])], [[], []], '記録か候補を読めていなければ何も出さない');
+// App Bの機種は全体のマスタ。まとめて消す操作は置かない
+assert.ok(!/set-unused|UnusedKishu|台をまとめて消す/.test(html));
 
 // 確かめた値：貼った文を読み、1台でもおかしければ全部止める。ほかの項目は変えない
 const parse = new Function(html.slice(html.indexOf('function parseCheckedValues('), html.indexOf('// 確かめた値は、公開ページに置かず')) + 'return parseCheckedValues;')();
@@ -33,7 +28,7 @@ for (const [bad, message] of [['[{', /読み取れません/], [JSON.stringify([
   const r = parse(bad, base);
   assert.deepEqual(r.items, []); assert.match(r.error, message);
 }
-console.log('PASS: ラウンド数の打ち間違い・1年使っていない台・確かめた値の貼り付け');
+console.log('PASS: ラウンド数の打ち間違い・まとめて消す操作が無いこと・確かめた値の貼り付け');
 // リンクで受け取る確かめた値
 const readLink = new Function(html.slice(html.indexOf('function readCheckedLink('), html.indexOf('async function openCheckedLink(')) + 'return readCheckedLink;')();
 const linkText = '[{"name":"eテスト台～改～"}]';
