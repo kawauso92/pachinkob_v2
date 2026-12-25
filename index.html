@@ -142,6 +142,10 @@ select option{background:#0d1b36;color:var(--fg);}
 .hoshu-confirm-btn:disabled{opacity:.4;cursor:not-allowed;}
 .redeem-btn{min-width:64px;height:44px;background:rgba(255,225,160,.07);border:1px solid rgba(216,187,127,.65);color:var(--gold);border-radius:8px;font-size:14px;font-weight:600;padding:0 10px;}
 .redeem-btn:disabled{opacity:.4;}
+.sheet-actions.redeem-add{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
+.sheet-actions.redeem-add button{min-width:0;min-height:48px;padding:0 2px;font-variant-numeric:tabular-nums}
+.sheet-actions.redeem-add .wide{grid-column:span 2;min-height:44px}
+.sheet-actions.redeem-add button:disabled{opacity:.4}
 
 /* 要約バー */
 .summary-bar{padding:10px 12px;margin-bottom:10px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
@@ -4687,15 +4691,15 @@ function openRedeemSheet(shopEnc, cardEnc) {
   const max = stockMaxRedeemAmount(balance, info.rate);
   if (max < 500) { alert('換金できる残高がありません'); return; }
   stockRedeem = { shop, card, rate: info.rate, feePct: info.feePct, balance, max };
-  const initial = Math.min(10000, max);
-  const presetBtns = [500, 5000, 10000].map(n => `<button type="button" data-redeem="${n}" ${n > max ? 'disabled' : ''} onclick="setRedeemAmount(${n})">${n.toLocaleString('ja-JP')}円</button>`).join('');
-  const maxBtn = `<button type="button" data-redeem-max="1" ${max < 500 ? 'disabled' : ''} onclick="setRedeemAmount(${max})">最大</button>`;
+  const addBtns = [500, 1000, 5000, 10000].map(n => `<button type="button" data-redeem-add="${n}" onclick="addRedeemAmount(${n})">＋${n.toLocaleString('ja-JP')}</button>`).join('');
   openSheet(`<div class="sheethead"><h2>換金</h2><button class="close" aria-label="閉じる" onclick="closeSheet()">×</button></div>
     <div class="desc">${escapeHtml(shop)}　／　<b>${escapeHtml(card)}カード</b>　／　${info.rate}玉交換・手数料${info.feePct}%</div>
     <div class="line"><span>現在の残高</span><b>${balance.toLocaleString('ja-JP')} 玉</b></div>
     <h3>換金する額面（500円単位）</h3>
-    <label class="sheetval"><input type="number" inputmode="numeric" id="redeem-amount" step="500" min="500" value="${initial}"><span>円</span></label>
-    <div class="sheet-actions" style="margin-top:8px;">${presetBtns}${maxBtn}</div>
+    <label class="sheetval"><input type="number" inputmode="numeric" id="redeem-amount" step="500" min="500" value="" placeholder="0"><span>円</span></label>
+    <div class="sheet-actions redeem-add">${addBtns}
+      <button type="button" class="wide" id="redeem-zero" onclick="setRedeemAmount(0)">0に戻す</button>
+      <button type="button" class="wide" id="redeem-max" onclick="setRedeemAmount(${max})">最大 ${plainYen(max)}</button></div>
     <div id="redeem-calc"></div>
     <button class="cta" id="redeem-submit" type="button" onclick="submitRedeem()">換金を記録</button>
     <div class="hint">額面・手数料・手取り・換金後の残高を確認してから記録します。途中換金の請求は精算タブに表示されます。</div>`);
@@ -4706,8 +4710,15 @@ function openRedeemSheet(shopEnc, cardEnc) {
 function setRedeemAmount(n) {
   const input = document.getElementById('redeem-amount');
   if (!input) return;
-  input.value = n;
+  input.value = n || '';
   updateRedeemPreview();
+}
+// 押した金額を今の額面に足す。残高で換金できる額は超えない
+function addRedeemAmount(n) {
+  const input = document.getElementById('redeem-amount');
+  if (!input || !stockRedeem) return;
+  const next = (Number(input.value) || 0) + n;
+  if (next <= stockRedeem.max) setRedeemAmount(next);
 }
 function updateRedeemPreview() {
   if (!stockRedeem) return;
@@ -4717,7 +4728,13 @@ function updateRedeemPreview() {
   if (!input || !calc || !submit) return;
   const raw = input.value === '' ? NaN : Number(input.value);
   const chk = stockRedeemCheck(raw, stockRedeem.rate, stockRedeem.feePct, stockRedeem.balance);
-  if (!chk.ok) {
+  const now = Number(input.value) || 0;
+  if (!now) { // 0円のときも行の数を変えず、ボタンの位置を動かさない
+    calc.innerHTML = ['額面', '交換玉数', `手数料（${stockRedeem.feePct}%）`, '手取り'].map((label, i) => `<div class="line${i === 3 ? ' key' : ''}"><span>${label}</span><b>—</b></div>`).join('')
+      + `<div class="line"><span>換金後の残高</span><b>${stockRedeem.balance.toLocaleString('ja-JP')} 玉</b></div>`;
+    submit.disabled = true;
+    submit.textContent = '金額を選んでください';
+  } else if (!chk.ok) {
     calc.innerHTML = `<p class="neg" style="padding:8px 0;font-size:13px;">${escapeHtml(chk.error)}</p>`;
     submit.disabled = true;
     submit.textContent = '金額を確認';
@@ -4730,12 +4747,10 @@ function updateRedeemPreview() {
     submit.disabled = false;
     submit.textContent = plainYen(chk.amount) + 'の換金を記録';
   }
-  document.querySelectorAll('#appSheet [data-redeem]').forEach(b => {
-    b.classList.toggle('on', chk.ok && Number(b.dataset.redeem) === chk.amount);
-  });
-  document.querySelectorAll('#appSheet [data-redeem-max]').forEach(b => {
-    b.classList.toggle('on', chk.ok && chk.amount === stockRedeem.max && ![500, 5000, 10000].includes(stockRedeem.max));
-  });
+  document.querySelectorAll('#appSheet [data-redeem-add]').forEach(b => { b.disabled = now + Number(b.dataset.redeemAdd) > stockRedeem.max; });
+  const zero = document.getElementById('redeem-zero'), maxBtn = document.getElementById('redeem-max');
+  if (zero) zero.disabled = input.value === '';
+  if (maxBtn) maxBtn.classList.toggle('on', now === stockRedeem.max);
 }
 async function submitRedeem() {
   if (!stockRedeem) return;
