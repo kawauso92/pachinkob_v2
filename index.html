@@ -3375,9 +3375,9 @@ function candidateToKishu(c) {
     total1R: c.total1R, jikan: c.jikan, hatsua: c.hatsua, heiren: c.heiren, rounds: c.rounds.map(r => ({ ...r })) };
 }
 // 公表値から裏どりが済んだ登録値の照合コード（機種名と1Rトータル）。数字は載せない。値を変えると照合が外れ、また印が付く
-const CHECKED_KISHU = new Set(['de0124f', '8cc4d266', '906f1a78', 'edeecb76', '4e53fdc2', 'a907621b', '4c95bdfd', '47e5de2', '1a6cf4f', '799877de', '5d6bddb4', 'a3473940']);
-// 裏どりしても、公表されていない条件が残る登録値。印を残す
-const UNSURE_KISHU = new Set(['f7842a7c', 'a145d81c', 'eb0c5acf']);
+const CHECKED_KISHU = new Set(['de0124f', '8cc4d266', '906f1a78', 'edeecb76', '4e53fdc2', 'a907621b', '47e5de2', '1a6cf4f', '799877de', '5d6bddb4', 'f7842a7c', 'a145d81c']);
+// 裏どりしても、攻略サイトの値と離れたままの登録値。印を残す
+const UNSURE_KISHU = new Set(['4c95bdfd', 'a3473940', 'eb0c5acf']);
 function kishuCheckCode(k) {
   let code = 0x811c9dc5;
   for (const ch of k.name + '|' + Number(k.total1R).toFixed(3)) code = Math.imul(code ^ ch.codePointAt(0), 0x01000193) >>> 0;
@@ -3385,7 +3385,7 @@ function kishuCheckCode(k) {
 }
 // 登録値がずれている可能性があれば理由、無ければ ''
 function kishuDoubt(k, candidates) {
-  if (k && UNSURE_KISHU.has(kishuCheckCode(k))) return '公表されていない条件を仮に置いた値';
+  if (k && UNSURE_KISHU.has(kishuCheckCode(k))) return '計算と攻略サイトの値に差がある';
   const c = k && candidates.find(x => x.name === k.name);
   if (!c || CHECKED_KISHU.has(kishuCheckCode(k))) return '';
   const pct = (c.border / (250 * Number(k.hatsua) / (Number(k.heikin) * Number(k.heiren))) - 1) * 100;

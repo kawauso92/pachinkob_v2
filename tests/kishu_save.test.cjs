@@ -31,7 +31,7 @@ assert.match(cand.kishuDoubt({ ...sameKishu, heikin: sameKishu.heikin * 0.97, to
 assert.equal(cand.kishuDoubt({ ...sameKishu, heikin: sameKishu.heikin * 0.97 }, [one]), '', '出玉の見積もりだけの差には付けない');
 assert.equal(cand.kishuDoubt({ name: '候補に無い', total1R: 9 }, [one]), '');
 cand.UNSURE_KISHU.add(cand.kishuCheckCode(sameKishu));
-assert.match(cand.kishuDoubt(sameKishu, [one]), /公表されていない/, '差が無くても印を残す');
+assert.match(cand.kishuDoubt(sameKishu, [one]), /攻略サイト/, '差が無くても印を残す');
 cand.UNSURE_KISHU.delete(cand.kishuCheckCode(sameKishu));
 cand.CHECKED_KISHU.add(cand.kishuCheckCode(doubtKishu));
 assert.equal(cand.kishuDoubt(doubtKishu, [doubtful]), '', '裏どり済みなら付けない');
