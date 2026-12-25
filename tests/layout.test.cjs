@@ -107,7 +107,7 @@ for (const id of ['shop-name', 'kishu-name', 'kishu-maker', 'uchi-name']) {
 }
 assert.ok(script.includes('id="r-balls-${i}"') && script.includes('id="r-count-${i}"'), 'ラウンド別出玉の入力欄IDを変えない');
 const settingsBlock = html.slice(html.indexOf('id="tab-hoshu"'), html.indexOf('<div class="bottom-nav">'));
-for (const id of ['auto-hoshu-status', 'hoshu-confirm-btn', 'theme-seg', 'font-seg', 'night-toggle']) {
+for (const id of ['auto-hoshu-status', 'hoshu-confirm-btn', 'theme-seg', 'wall-seg', 'night-toggle']) {
   assert.ok(settingsBlock.includes(`id="${id}"`), `設定に ${id} がある`);
 }
 for (const gone of ['reward-history-list', 'rh-filter-month', 'rh-filter-uchi', 'set-shop']) {

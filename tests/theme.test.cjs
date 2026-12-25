@@ -9,7 +9,8 @@ const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
 const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 
 // --- <html> のクラスとlocalStorageの代わり（見た目の読み書きを確認する） ---
-const htmlClass = new Set(['theme-race', 'font-titillium']);
+const htmlClass = new Set();
+const htmlData = {};
 const store = new Map();
 const elStub = () => ({
   dataset: {}, style: {}, textContent: '', innerHTML: '',
@@ -22,6 +23,7 @@ const context = vm.createContext({
   document: {
     addEventListener() {},
     documentElement: {
+      dataset: htmlData,
       classList: {
         add: (...c) => c.forEach(x => htmlClass.add(x)),
         remove: (...c) => c.forEach(x => htmlClass.delete(x)),
@@ -80,43 +82,21 @@ assert.equal(call('kitaiCls(null)'), '');
 assert.equal(call("kitaiCls('')"), '');
 
 // =============================================
-// 見た目・書体の選択（読み書きはtry/catch）
+// 見た目（スターレイル／沖ドキ）と、沖ドキの背景の選択
 // =============================================
-assert.equal(call("parseThemeStyle('meter')"), 'meter');
-assert.equal(call("parseThemeStyle('race')"), 'race');
-assert.equal(call("parseThemeStyle('なにか')"), 'race', '不正な値はレース');
-assert.equal(call('parseThemeStyle(null)'), 'race');
-assert.equal(call("parseThemeFont('michroma')"), 'michroma');
-assert.equal(call("parseThemeFont('titillium')"), 'titillium');
-assert.equal(call("parseThemeFont('なにか')"), 'titillium', '不正な値は Titillium');
-assert.deepEqual(plain(call("themeClasses('meter','michroma')")), ['theme-meter', 'font-michroma']);
-assert.deepEqual(plain(call("themeClasses(null,null)")), ['theme-race', 'font-titillium']);
-
-// 初期は 見た目1・Titillium
-assert.ok(html.includes('<html lang="ja" class="theme-race font-titillium">'), '初期は theme-race font-titillium');
-assert.ok(script.includes("let themeStyle = 'race'") && script.includes("let themeFont  = 'titillium'"), '初期値はレース・Titillium');
-
-// applyTheme でクラスが入れ替わる
-call("applyTheme('meter','michroma')");
-assert.ok(htmlClass.has('theme-meter') && !htmlClass.has('theme-race'), 'theme-meter に切り替わる');
-assert.ok(htmlClass.has('font-michroma') && !htmlClass.has('font-titillium'), 'font-michroma に切り替わる');
-// 再描画は今のタブだけ（描画しないタブへ寄せて、DOMスタブに触らせない）
-call("currentTab = 'none'");
-call("setThemeStyle('race')");
-call("setThemeFont('titillium')");
-assert.ok(htmlClass.has('theme-race') && !htmlClass.has('theme-meter'));
-assert.ok(htmlClass.has('font-titillium') && !htmlClass.has('font-michroma'));
-
-// 保存と読み出し（appb の localStorage）
-assert.equal(store.get('theme_style'), 'race');
-assert.equal(store.get('theme_font'), 'titillium');
-call("setThemeStyle('meter')");
-call("setThemeFont('michroma')");
-assert.equal(store.get('theme_style'), 'meter');
-assert.equal(store.get('theme_font'), 'michroma');
-assert.deepEqual(plain(call('readTheme()')), { style: 'meter', font: 'michroma' });
-store.set('theme_style', 'こわれた値');
-assert.deepEqual(plain(call('readTheme()')), { style: 'race', font: 'michroma' }, '保存値が不正なら既定に戻す');
+assert.deepEqual(plain(call("['oki','race','meter','なにか',null].map(parseThemeStyle)")), ['oki', 'race', 'race', 'race', 'race'], '前の見た目2や不正な値はスターレイル');
+assert.deepEqual(plain(call("['night','resort','sunset','x',null].map(parseThemeWall)")), ['night', 'resort', 'sunset', 'sunset', 'sunset']);
+assert.ok(html.includes('<html lang="ja" data-skin="rail">'), '初期はスターレイル');
+call("setThemeStyle('oki')");
+call("setThemeWall('night')");
+assert.deepEqual(htmlData, { skin: 'oki', wall: 'night' });
+assert.deepEqual([store.get('theme_style'), store.get('oki_wall')], ['oki', 'night']);
+call("applyTheme('race','sunset')");
+call('loadTheme()');
+assert.deepEqual(htmlData, { skin: 'oki', wall: 'night' }, '保存値から復元する');
+store.set('theme_style', 'meter');
+call('loadTheme()');
+assert.equal(htmlData.skin, 'rail');
 
 // 「さらに暗く」
 call('loadNightMode()');
@@ -130,9 +110,6 @@ assert.equal(store.get('night_mode'), '0');
 store.set('night_mode', '1');
 call('loadNightMode()');
 assert.equal(htmlClass.has('night'), true, '保存値から復元する');
-assert.equal(call('isRaceTheme()'), false, '今は見た目2');
-call("setThemeStyle('race')");
-assert.equal(call('isRaceTheme()'), true, '見た目1に戻せる');
 
 // =============================================
 // CSS（appa と同じトークン・書体・部品）
@@ -149,13 +126,21 @@ for (const old of ['--surface2', '--surface3', '--accent', '--magenta', '--bg:']
 for (const oldVar of ['var(--bg)', 'var(--surface', 'var(--accent', 'var(--text2', 'var(--text3', 'var(--green', 'var(--red', 'var(--magenta', 'var(--border', 'var(--radius']) {
   assert.ok(!html.includes(oldVar), `${oldVar} は使わない`);
 }
-// 書体（appa と同じ切り替え）・方眼の背景・光る効果を消す
-assert.ok(html.includes('Titillium+Web') && html.includes('Michroma') && html.includes('Saira+Semi+Condensed') && html.includes('IBM+Plex+Sans+JP') && html.includes('Zen+Kaku+Gothic+New'), 'appa と同じ書体を読み込む');
+assert.ok(html.includes('Saira+Semi+Condensed') && html.includes('IBM+Plex+Sans+JP'), '基本の書体');
 assert.ok(!html.includes('Rajdhani') && !html.includes('JetBrains Mono'), 'Rajdhani と JetBrains Mono は使わない');
 assert.ok(!html.includes('body::before'), '方眼の背景はない');
 assert.ok(!html.includes('backdrop-filter'), '光る効果（ぼかし）はない');
-assert.ok(styleBlock.includes('.night{'), 'さらに暗くのトークンがある');
-assert.ok(styleBlock.includes('.theme-race{') && styleBlock.includes('.theme-meter{'), '見た目の切り替えがある');
+for (const file of ['base', 'rail', 'oki']) {
+  assert.ok(html.includes(`href="assets/skins/${file}.css"`), file + '.css を読み込む');
+  const css = fs.readFileSync(path.join(__dirname, `../assets/skins/${file}.css`), 'utf8');
+  for (const [, url] of css.matchAll(/url\(([a-zA-Z.][^)"']+)\)/g)) assert.ok(fs.existsSync(path.join(__dirname, '../assets/skins', url)), url + ' がある');
+  assert.equal((css.match(/\{/g) || []).length, (css.match(/\}/g) || []).length, file + '.css のかっこが合う');
+}
+const roles = ['--pane', '--btn', '--sel', '--sheet'];
+for (const file of ['rail', 'oki']) {
+  const css = fs.readFileSync(path.join(__dirname, `../assets/skins/${file}.css`), 'utf8');
+  for (const role of [...roles, '--plus', '--minus', '--ok', '--g-net', '--g-work', '--bar', '--nav']) assert.ok(css.includes(role + ':'), `${file} に ${role} がある`);
+}
 assert.ok(styleBlock.includes('.tier-5{') && styleBlock.includes('-webkit-background-clip:text'), '虹は文字の中のグラデーション');
 // appa の部品（板・行・チップ・入力欄・スイッチ）
 assert.ok(styleBlock.includes('.chip.active'), 'チップは選択中に反転する');
@@ -164,9 +149,7 @@ assert.ok(styleBlock.includes('.seg button[aria-pressed="true"]'), 'セグメン
 assert.ok(styleBlock.includes('.set-input[type=number]'), '入力欄は appa の形（数字は font-num）');
 
 // 設定（報酬・設定タブ）に見た目・書体・さらに暗くの切り替えがある
-assert.ok(html.includes('id="theme-seg"') && html.includes('id="font-seg"') && html.includes('id="night-toggle"'));
-assert.ok(html.includes('>1</button>') && html.includes('>2</button>'), '見た目のボタンは数字だけ');
-assert.ok(html.includes('>Titillium</button>') && html.includes('>Michroma</button>'));
+assert.ok(html.includes('id="theme-seg"') && html.includes('id="wall-seg"') && html.includes('id="night-toggle"'));
 // 下部ナビは線のアイコン（絵文字なし）
 assert.equal((html.match(/class="nav-btn/g) || []).length, 5);
 assert.equal((html.match(/class="nav-btn[^>]+><svg class="icon"/g) || []).length, 5, 'ナビは線のアイコン5つ');

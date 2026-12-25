@@ -1,0 +1,47 @@
+/* ===== スターレイル =====
+   夜空を走る列車の乗車券。App Aより飾りを減らし、切符の形は「いちばん見たい金額」にだけ使う。
+   数字は金箔、減ったときだけ桃色。緑は使わない。数字の書体は Barlow（SIL OFL 1.1） */
+@font-face{font-family:RailNum;src:url(Barlow-M-sub.ttf);unicode-range:U+20-7E}
+:root[data-skin=rail]{
+ --ink:#0a0927;--fg:#f8f6ff;--fg2:#cfd0ee;--fg3:#a09fce;--muted:#cfd0ee;--gold:#ffe3a8;
+ --plus:#ffe9bd;--minus:#ff9fb6;--ok:#ffe3a8;--warn:#ffd36b;--focus:#fff;
+ --rule:#e2bf7f3d;--line:#d9bd8575;--edge:#e9cd9499;--inset:#120e3a80;--field:#322a78b0;
+ --pane:linear-gradient(150deg,#2c2670c4,#15113fcc);--pane-line:#e2bf7f4d;
+ --btn:radial-gradient(ellipse 85% 75% at 50% 0,#ddd2ff45,transparent),#3b3186a6;--btn-sh:inset 0 0 0 1px #ecd6a68c,inset 0 1px #ffffff59;--btn-fg:#fff4d9;
+ --sel:linear-gradient(#fff,#dfe3ff);--sel-sh:0 0 0 1px #ffe3a8,0 0 12px #b9c0ff80;--sel-fg:#1b1748;
+ --sheet:radial-gradient(ellipse 80% 40% at 85% 0,#a99cff3d,transparent),linear-gradient(#292266,#0d0b2e);
+ --bar:linear-gradient(#1c1750,#100d33);--nav:linear-gradient(90deg,transparent,#e9cd94 18% 82%,transparent) 0 0/100% 1px no-repeat,linear-gradient(#221c5c,#0a0927);
+ --win:#ffdf9c2e;--loss:#ff7fa02b;--g-net:#ffd98a;--g-work:#b9b4ff;
+ --r-panel:16px;--r-ctl:11px;--r-btn:99px;--font-num:RailNum,'IBM Plex Sans JP','Hiragino Sans',sans-serif;--num-w:500;
+ --cut:radial-gradient(circle at 0 0,transparent 8px,#000 8.6px) 0 0/51% 51% no-repeat,radial-gradient(circle at 100% 0,transparent 8px,#000 8.6px) 100% 0/51% 51% no-repeat,radial-gradient(circle at 0 100%,transparent 8px,#000 8.6px) 0 100%/51% 51% no-repeat,radial-gradient(circle at 100% 100%,transparent 8px,#000 8.6px) 100% 100%/51% 51% no-repeat;
+ --rings:radial-gradient(circle at 0 0,transparent 8.2px,#f0d49ab3 8.7px 9.4px,transparent 10px),radial-gradient(circle at 100% 0,transparent 8.2px,#f0d49ab3 8.7px 9.4px,transparent 10px),radial-gradient(circle at 0 100%,transparent 8.2px,#f0d49ab3 8.7px 9.4px,transparent 10px),radial-gradient(circle at 100% 100%,transparent 8.2px,#f0d49ab3 8.7px 9.4px,transparent 10px);
+ --perf:radial-gradient(circle,#f0d49acc .9px,transparent 1.3px) 16px 0/5.2px 3px repeat-x;
+ --foil:linear-gradient(#fff 18%,#fff0c9 46%,#f5c566 84%);
+ --pass:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%23fff6dc'/%3E%3Cstop offset='.5' stop-color='%23f3d699'/%3E%3Cstop offset='1' stop-color='%23d5a75a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' d='M10 0H50A10 10 0 0 0 60 10V50A10 10 0 0 0 50 60H10A10 10 0 0 0 0 50V10A10 10 0 0 0 10 0Z'/%3E%3Cpath fill='none' stroke='%237a5520' stroke-opacity='.7' stroke-width='.9' d='M14 4H46A10 10 0 0 0 56 14V46A10 10 0 0 0 46 56H14A10 10 0 0 0 4 46V14A10 10 0 0 0 14 4Z'/%3E%3C/svg%3E")}
+:root[data-skin=rail] .app::before{background:linear-gradient(#0a092780,#0a092740 40%,#0a0927b3),url(../rail.webp) center/cover;filter:hue-rotate(8deg) saturate(1.1)}
+
+/* 切符：ホームの年間実取り分と、その下にちぎれる半券。精算の合計も同じ形 */
+:root[data-skin=rail] .hero{margin:2px 0 0;padding:10px 12px 14px;background:var(--rings),linear-gradient(#0a06242e,#0a062473 70%,#0a0624a6),url(nebula.webp) 0 40%/cover;box-shadow:inset 0 0 0 1px #f0d49a99;-webkit-mask:var(--cut);mask:var(--cut)}
+:root[data-skin=rail] .hero .period{color:#ffe6b3;text-shadow:0 0 5px #0a0624,0 0 3px #0a0624}
+:root[data-skin=rail] .hero .amount{font-size:clamp(40px,13vw,54px);line-height:1.12;letter-spacing:-.01em;font-weight:500;text-shadow:none;color:transparent;background:var(--foil);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 1px 1px #0a0624) drop-shadow(0 0 12px #ffc96a59)}
+:root[data-skin=rail] .hero .amount.neg{background-image:linear-gradient(#fff 12%,#ffd3dd 46%,#ff8fab 86%)}
+:root[data-skin=rail] .hero .amount small{font-size:17px;margin-bottom:9px}
+:root[data-skin=rail] :is(.stats,.dues,.rec-summary){border:0;border-radius:0;background:var(--perf),var(--rings),linear-gradient(#40378fb8,#18144ebf);box-shadow:inset 1px 0 #f0d49a80,inset -1px 0 #f0d49a80,inset 0 -1px #f0d49a80;-webkit-mask:var(--cut);mask:var(--cut)}
+:root[data-skin=rail] :is(.dues,.rec-summary){background:var(--rings),linear-gradient(#40378fb8,#18144ebf);box-shadow:inset 0 0 0 1px #f0d49a80}
+:root[data-skin=rail] :is(.stats small,.dues small,.sb-label){color:#ffe6b3}
+:root[data-skin=rail] .dues b{color:transparent;background:var(--foil);-webkit-background-clip:text;background-clip:text;font-weight:500}
+
+/* 見出し：四つ星 */
+:root[data-skin=rail] :is(.an-card-title,.panel-title,.stock-section-title h2,.stock-panel-title>span:first-child,.event-title>span:first-child):before{content:"";display:inline-block;flex:none;width:14px;height:14px;margin-right:6px;vertical-align:-1px;background:radial-gradient(circle,#fffdf3,#f3cf86);clip-path:path("M7 0Q7.8 6.200 14 7 7.800 7.800 7 14 6.200 7.800 0 7 6.200 6.200 7 0Z")}
+:root[data-skin=rail] :is(.an-card-title,.panel-title){justify-content:flex-start;color:#fff1d0;letter-spacing:.06em}:root[data-skin=rail] :is(.an-card-title,.panel-title):before{margin-right:0}
+
+/* 決定：金の乗車券 */
+:root[data-skin=rail] :is(.set-btn-save,.cta,.hoshu-confirm-btn,.modal-btn.ok){border:16px solid transparent;border-block-width:16px;border-image:var(--pass) 16 fill/16px stretch;border-radius:0;padding:0 2px;line-height:1.1;min-height:48px;background:none;color:#1b1c3d;letter-spacing:.06em;filter:drop-shadow(0 0 7px #f0c26a59)}
+:root[data-skin=rail] .modal-btn.ok.danger{border:0;border-radius:99px;background:#ff9fb6;min-height:48px;filter:none}
+:root[data-skin=rail] :is(.an-five,.master-tabs) .an-tab{border-radius:14px}
+:root[data-skin=rail] .set-btn-add{border-radius:14px}
+
+/* 下のナビ：金の輪が線路でつながる駅 */
+:root[data-skin=rail] .bottom-nav:before{content:"";position:absolute;top:26px;left:10%;right:10%;height:4px;background:linear-gradient(#e9cd9480 1px,transparent 1px 3px,#e9cd9480 3px)}
+:root[data-skin=rail] .nav-btn .icon{color:#e8dcff;background:radial-gradient(circle,#3b2c86,#120c3a 72%);box-shadow:0 0 0 1px #f0d49acc,0 0 0 3.5px #120c3a,0 0 0 4.3px #f0d49a66}
+:root[data-skin=rail] .nav-btn.active .icon{color:#231a5c;background:radial-gradient(circle,#fff 30%,#ffe9b8 62%,#d9a7ff);box-shadow:0 0 0 1px #fff6dc,0 0 0 3.5px #120c3a,0 0 0 4.5px #ffe3a8,0 0 20px 6px #b79bff99}

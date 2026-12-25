@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="ja" class="theme-race font-titillium">
+<html lang="ja" data-skin="rail">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
 <title>パチンコボード</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;600;700&family=Saira+Semi+Condensed:wght@500;600;700&family=Michroma&family=Titillium+Web:wght@600;700&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;600;700&family=Saira+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 /* スターレイル調の1テーマ。全タブで同じ配色・部品・密度を使う。
    色は状態（プラス・マイナス・注意・選択）だけに使う。 */
@@ -26,23 +26,12 @@
   --muted:#bbcbe5;
   --t0:#9fb2d4;--t1:#3d8bff;--t2:#2fd16d;--t3:#ff2d3c;--t4:#f5c542;
   --rainbow:linear-gradient(90deg,#ff3b3b,#ff9f1c,#ffe23d,#3ddc6b,#3dc8ff,#5a6bff,#c45cff);
-  --plus:#7ff0cf;--minus:#ff9b9f;--warn:#ffe0a0;--focus:#ffe0a0;
+  --plus:#7ff0cf;--minus:#ff9b9f;--warn:#ffe0a0;--focus:#ffe0a0;--g-net:#7ff0cf;--g-work:#ffe0a0;
   --font-text:'IBM Plex Sans JP','Noto Sans JP','Hiragino Sans',sans-serif;
   --font-num:'Saira Semi Condensed','Noto Sans JP','DIN Alternate',sans-serif;
   --r-panel:12px;--r-ctl:8px;
-  --num-w:600;--num-ls:0;--hero-size:22px;--box-size:17px;--kv-size:17px;--num-input:21px;--num-small:13px;
+  --num-w:700;--num-ls:0;--hero-size:22px;--box-size:16px;--kv-size:17px;--num-input:21px;--num-small:12px;
 }
-.theme-race,.theme-meter{
-  --ink:#040b1b;--panel:rgba(9,21,44,.82);--raise:#0d1b36;--rule:rgba(158,187,233,.2);--line:rgba(172,190,224,.34);
-  --fg:#edf4ff;--fg2:#bbcbe5;--fg3:#8598bb;--gold:#ffe0a0;--green:#7ff0cf;--red:#ff9b9f;
-  --plus:#7ff0cf;--minus:#ff9b9f;--warn:#ffe0a0;--focus:#ffe0a0;
-}
-html.theme-race.font-titillium,html.theme-race.font-michroma,html.theme-meter{--num-w:700;--hero-size:22px;--box-size:16px;--kv-size:17px;--num-input:21px;--num-small:12px;}
-html.theme-race.font-michroma{--font-num:'Michroma',sans-serif;--num-w:400;--num-ls:-.02em;}
-.theme-race{color-scheme:dark;}
-.theme-meter{color-scheme:dark;}
-.theme-meter .app::before{opacity:.32;}
-.night{--ink:#000000;--panel:rgba(6,13,28,.9);--raise:#091326;--rule:rgba(120,150,200,.16);--line:rgba(130,155,200,.26);--fg:#c9d4e6;--fg2:#8fa0bd;--fg3:#60708c;--gold:#d9be86;--green:#61c7ac;--red:#d67c82;--plus:#61c7ac;--minus:#d67c82;--warn:#d9be86;--focus:#d9be86;}
 button.switch{position:relative;width:56px;height:44px;padding:0;}
 button.switch::after{content:'';position:absolute;top:50%;left:4px;width:24px;height:24px;border-radius:50%;background:var(--fg3);transform:translateY(-50%);transition:left .2s,background .2s;}
 button.switch[aria-pressed="true"]::after{left:28px;background:#ffe1a0;}
@@ -586,6 +575,10 @@ button.panel.event{width:100%;text-align:left;font:inherit;}
 #write-status.failed{color:var(--minus)}
 .set-btn-save:disabled{opacity:.65}
 </style>
+<link rel="stylesheet" href="assets/skins/base.css">
+<link rel="stylesheet" href="assets/skins/rail.css">
+<link rel="stylesheet" href="assets/skins/oki.css">
+<script data-early>/* 保存した見た目を、描き始める前に反映する */try{var s=localStorage.getItem('theme_style'),w=localStorage.getItem('oki_wall');document.documentElement.dataset.skin=s==='oki'?'oki':'rail';document.documentElement.dataset.wall=w==='night'||w==='resort'?w:'sunset'}catch(e){}</script>
 </head>
 <body>
 <div id="write-status" role="status" aria-live="polite"></div>
@@ -802,6 +795,7 @@ button.panel.event{width:100%;text-align:left;font:inherit;}
         </div>
         <div id="kishu-save-status" role="status" style="font-size:14px;overflow-wrap:anywhere"></div>
       </div>
+      <div class="an-card" id="set-round-fix" hidden></div>
       <div class="an-card" id="set-kishu-list"></div>
       <div class="an-card" id="set-cand-list" hidden></div>
     </div>
@@ -939,18 +933,18 @@ button.panel.event{width:100%;text-align:left;font:inherit;}
       </div>
       <div class="an-card">
         <div class="an-card-title">画面</div>
+        <div class="skin-pick" id="theme-seg" role="group" aria-label="見た目">
+          <button type="button" data-theme="race" aria-pressed="true"><i></i>スターレイル</button>
+          <button type="button" data-theme="oki" aria-pressed="false"><i></i>沖ドキ</button>
+        </div>
+        <div class="skin-pick three" id="wall-seg" role="group" aria-label="沖ドキの背景" hidden>
+          <button type="button" data-wall-pick="sunset" aria-pressed="true"><i></i>夕焼け</button>
+          <button type="button" data-wall-pick="night" aria-pressed="false"><i></i>夜の海</button>
+          <button type="button" data-wall-pick="resort" aria-pressed="false"><i></i>リゾート</button>
+        </div>
         <div class="rows">
-          <div class="row"><span class="row-label">見た目</span><span class="row-ctl"><span class="seg" id="theme-seg">
-            <button type="button" data-theme="race" aria-pressed="true" aria-label="見た目1">1</button>
-            <button type="button" data-theme="meter" aria-pressed="false" aria-label="見た目2">2</button>
-          </span></span></div>
-          <div class="row"><span class="row-label">書体</span><span class="row-ctl"><span class="seg" id="font-seg">
-            <button type="button" data-font="titillium" aria-pressed="true">Titillium</button>
-            <button type="button" data-font="michroma" aria-pressed="false">Michroma</button>
-          </span></span></div>
           <div class="row"><span class="row-label">さらに暗く</span><span class="row-ctl"><button type="button" class="switch" id="night-toggle" aria-pressed="false" aria-label="さらに暗く" style="width:56px;"></button></span></div>
         </div>
-        <div style="font-size:12px;color:var(--fg2);margin-top:8px;">見た目2は背景を暗くします。書体は見た目1で変更できます。</div>
       </div>
     </div>
   </div>
@@ -2009,7 +2003,11 @@ function switchTab(tab) {
     else { render(); tabDirty.records = false; }
   }
   if (tab === 'events' && tabDirty.events) { renderEventsTab(); tabDirty.events = false; }
-  if (tab === 'master') { renderSetting(); tabDirty.master = false; }
+  if (tab === 'master') {
+    renderSetting();
+    tabDirty.master = false;
+    if (candidateState === 'idle') loadCandidates(); // 打ち間違いの確認にも使うので、先に読んでおく
+  }
   if (tab === 'settle') {
     if (document.getElementById('stock-date') && !document.getElementById('stock-date').value) stockResetForm();
     renderSettle();
@@ -2314,12 +2312,12 @@ function renderHomeGraph() {
     if (Math.abs(v) > 0.001 || i === 0) grid += `<text x="1" y="${Number(yy) + 4}">${formatChartAxis(v)}</text>`;
   }
   const xLabels = series.map((d, i) => `<text text-anchor="middle" x="${x(i)}" y="154">${d.month}</text>`).join('');
-  const dots = series.map((d, i) => `<circle fill="#7ff0cf" stroke="#082537" cx="${x(i)}" cy="${y(d.cumNet).toFixed(1)}" r="3"/>`).join('');
+  const dots = series.map((d, i) => `<circle style="fill:var(--g-net);stroke:var(--ink)" cx="${x(i)}" cy="${y(d.cumNet).toFixed(1)}" r="3"/>`).join('');
   const sum = summarizePeriod(yearRecs);
   const diff = sum.net - sum.workNet;
   el.innerHTML = `<svg class="plot" viewBox="0 0 345 158" role="img" aria-label="年間累計グラフ">${grid}${xLabels}
-    <polyline points="${points('cumWork')}" stroke="#ffe0a0" stroke-width="1.6" stroke-dasharray="4 4" fill="none"/>
-    <polyline points="${points('cumNet')}" stroke="#7ff0cf" stroke-width="2.6" fill="none"/>
+    <polyline points="${points('cumWork')}" style="stroke:var(--g-work)" stroke-width="1.6" stroke-dasharray="4 4" fill="none"/>
+    <polyline points="${points('cumNet')}" style="stroke:var(--g-net)" stroke-width="2.6" fill="none"/>
     ${dots}</svg>
     <div class="legend"><i>実取り分</i><i>仕事量 − 報酬</i></div>
     <div class="summary"><span>年間の仕事量 − 報酬</span><strong class="${sum.workNet >= 0 ? 'pos' : 'neg'}">${signedNum(sum.workNet)} 円</strong></div>
@@ -3417,7 +3415,45 @@ function candidateDiff(c, k) {
     large: Math.abs(c.border / registered - 1) >= 0.01 && Math.abs(c.total1R / Number(k.total1R) - 1) >= 0.01,
   } : null;
 }
+// ラウンド数の打ち間違い。候補と同じ出玉なのにR数がちがう行と、1R出玉で割り切れるのにR数が合わない行だけを拾う
+function roundMistakes(k, c) {
+  const roundsOf = r => parseInt(r && r.name, 10), listed = (c && c.rounds) || [];
+  const per = listed.map(r => r.balls / roundsOf(r)).filter(v => v > 0 && Number.isFinite(v));
+  const even = per.length > 0 && Math.max(...per) / Math.min(...per) < 1.01 ? per[0] : 0;
+  const usual = per.slice().sort((a, b) => a - b)[per.length >> 1] || 0; // 候補のふつうの1R出玉
+  return ((k && k.rounds) || []).flatMap((r, index) => {
+    const now = roundsOf(r), balls = Number(r.balls), same = listed.filter(x => x.balls === balls).map(roundsOf);
+    if (!(now > 0) || !(balls > 0) || same.includes(now)) return [];
+    if (!even && Math.abs(balls / now / usual - 1) < 0.05) return []; // 1R出玉どおりなら、候補のほうが特別な書き方
+    const times = even ? balls / even : 0;
+    const right = same.length === 1 ? same[0] : (!same.length && Math.abs(times - Math.round(times)) < 0.01 ? Math.round(times) : 0);
+    return right > 0 && Math.abs(right / now - 1) >= 0.5 ? [{ index, balls, now, right }] : [];
+  });
+}
+function allRoundMistakes() {
+  const byName = new Map(CANDIDATES.map(c => [c.name, c]));
+  return (MASTERS.kishus || []).map(k => ({ name: k.name, fixes: roundMistakes(k, byName.get(k.name)) })).filter(x => x.fixes.length);
+}
+function renderRoundFix() {
+  const el = document.getElementById('set-round-fix');
+  if (!el) return;
+  const list = kishuView === 'reg' && candidateState === 'done' ? allRoundMistakes() : [];
+  el.hidden = !list.length;
+  el.innerHTML = list.length ? `<div class="an-card-title">ラウンド数の打ち間違い　${list.length}台</div>
+    ${list.map(x => `<div class="line"><span>${escapeHtml(x.name)}</span><b>${x.fixes.map(f => f.balls.toLocaleString('ja-JP') + '玉　' + f.now + 'R→' + f.right + 'R').join('<br>')}</b></div>`).join('')}
+    <button type="button" class="set-btn-save" onclick="fixRoundMistakes()">まとめて直す</button>` : '';
+}
+async function fixRoundMistakes() {
+  const targets = new Map(allRoundMistakes().map(x => [x.name, x.fixes]));
+  if (!targets.size) { renderRoundFix(); return; }
+  const next = MASTERS.kishus.map(k => !targets.has(k.name) ? k : {
+    ...k, rounds: k.rounds.map((r, i) => { const f = targets.get(k.name).find(x => x.index === i); return f ? { ...r, name: f.right + 'R' } : r; }),
+  });
+  await runWrite('set-kishu', null, targets.size + '台のラウンド数を直しました', () => saveMaster('kishus', next), '保存中…');
+  renderRoundFix();
+}
 function renderCandidateList() {
+  renderRoundFix();
   const el = document.getElementById('set-cand-list');
   if (!el || kishuView !== 'cand') return;
   if (candidateState === 'loading') { el.innerHTML = '<div class="loading">読み込み中…</div>'; return; }
@@ -3474,6 +3510,7 @@ async function registerCandidate(idEnc) {
 
 function renderKishuList() {
   renderKishuMakerFilter();
+  renderRoundFix();
   for (const view of ['reg', 'cand']) {
     const btn = document.getElementById('kishu-view-' + view);
     if (btn && btn.setAttribute) btn.setAttribute('aria-pressed', String(kishuView === view));
@@ -3784,60 +3821,44 @@ async function saveMaster(key, data) {
 }
 
 // =============================================
-// 見た目（1＝レースの計器／2＝消灯した計器盤）・書体・さらに暗く
-// appa と同じく <html> のクラスで色・書体・大きさを差し替える（DOMは共通）
-// 保存は appb の localStorage（appa とは別のサイトなので別々）
+// 見た目（スターレイル／沖ドキ）・さらに暗く
+// <html> の data-skin と data-wall で色と飾りを差し替える（DOMは共通。中身は assets/skins/）
+// 保存は appb の localStorage（appa とは別々）。前の「見た目1・2」はスターレイルとして読む
 // =============================================
 const THEME_KEY = 'theme_style';
-const FONT_KEY  = 'theme_font';
+const WALL_KEY  = 'oki_wall';
 const NIGHT_KEY = 'night_mode';
 let themeStyle = 'race';
-let themeFont  = 'titillium';
+let themeWall  = 'sunset';
 
-// 保存値・入力から見た目を決める（不正・未設定は既定のレース・Titillium）
-function parseThemeStyle(v) { return v === 'meter' ? 'meter' : 'race'; }
-function parseThemeFont(v)  { return v === 'michroma' ? 'michroma' : 'titillium'; }
-// <html> に付けるクラス名
-function themeClasses(style, font) {
-  return ['theme-' + parseThemeStyle(style), 'font-' + parseThemeFont(font)];
-}
-function applyTheme(style, font) {
+function parseThemeStyle(v) { return v === 'oki' ? 'oki' : 'race'; }
+function parseThemeWall(v)  { return v === 'night' || v === 'resort' ? v : 'sunset'; }
+function applyTheme(style, wall) {
   themeStyle = parseThemeStyle(style);
-  themeFont  = parseThemeFont(font);
+  themeWall  = parseThemeWall(wall);
   try {
-    const cl = document.documentElement.classList;
-    cl.remove('theme-race', 'theme-meter');
-    cl.add('theme-' + themeStyle);
-    cl.remove('font-michroma', 'font-titillium');
-    cl.add('font-' + themeFont);
+    document.documentElement.dataset.skin = themeStyle === 'oki' ? 'oki' : 'rail';
+    document.documentElement.dataset.wall = themeWall;
   } catch (e) {}
-  // 選ばれている方を反転表示にする
-  const seg = document.getElementById('theme-seg');
-  if (seg) seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.theme === themeStyle)));
-  const fseg = document.getElementById('font-seg');
-  if (fseg) {
-    fseg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.font === themeFont)));
-    // 書体は見た目1のときだけ有効
-    fseg.setAttribute('aria-disabled', String(themeStyle === 'meter'));
-  }
+  const press = (id, key, value) => {
+    const box = document.getElementById(id);
+    if (box) box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset[key] === value)));
+    return box;
+  };
+  press('theme-seg', 'theme', themeStyle);
+  const walls = press('wall-seg', 'wallPick', themeWall);
+  if (walls) walls.hidden = themeStyle !== 'oki';
 }
 function saveTheme() {
-  try { localStorage.setItem(THEME_KEY, themeStyle); localStorage.setItem(FONT_KEY, themeFont); } catch (e) {}
-}
-function readTheme() {
-  let style = 'race', font = 'titillium';
-  try {
-    style = parseThemeStyle(localStorage.getItem(THEME_KEY));
-    font  = parseThemeFont(localStorage.getItem(FONT_KEY));
-  } catch (e) {}
-  return { style, font };
+  try { localStorage.setItem(THEME_KEY, themeStyle); localStorage.setItem(WALL_KEY, themeWall); } catch (e) {}
 }
 function loadTheme() {
-  const saved = readTheme();
-  applyTheme(saved.style, saved.font);
+  let style = null, wall = null;
+  try { style = localStorage.getItem(THEME_KEY); wall = localStorage.getItem(WALL_KEY); } catch (e) {}
+  applyTheme(style, wall);
 }
-function setThemeStyle(style) { applyTheme(style, themeFont); saveTheme(); rerenderAll(); }
-function setThemeFont(font)   { applyTheme(themeStyle, font); saveTheme(); rerenderAll(); }
+function setThemeStyle(style) { applyTheme(style, themeWall); saveTheme(); }
+function setThemeWall(wall)   { applyTheme(themeStyle, wall); saveTheme(); }
 
 // 「さらに暗く」：トークン差し替え用のクラスを切り替えて保存する
 function applyNightMode(on) {
@@ -3860,20 +3881,6 @@ function toggleNightMode() {
   try { localStorage.setItem(NIGHT_KEY, on ? '1' : '0'); } catch (e) {}
   applyNightMode(on);
 }
-// 今の見た目がレースかどうか（表示の出し分けに使う。DOMは共通）
-function isRaceTheme() {
-  try { return document.documentElement.classList.contains('theme-race'); } catch (e) { return false; }
-}
-// 見た目を変えたあとに、見えているタブを描き直す（canvasなどを作り直すため）
-function rerenderAll() {
-  if (currentTab === 'home')     renderHome();
-  if (currentTab === 'analysis') renderAnalysis();
-  if (currentTab === 'records')  { if (recordsMode === 'analysis') renderAnalysis(); else render(); }
-  if (currentTab === 'events')   renderEventsTab();
-  if (currentTab === 'master')   renderSetting();
-  if (currentTab === 'settle')   renderSettle();
-}
-
 // 下から出るシート（日別詳細・貯玉の換金・カード詳細・請求一覧）
 function openSheet(html) {
   const d = document.getElementById('appSheet');
@@ -3899,8 +3906,8 @@ window.addEventListener('DOMContentLoaded', async () => {
   loadTheme();
   const themeSeg = document.getElementById('theme-seg');
   if (themeSeg) themeSeg.querySelectorAll('button').forEach(b => { b.onclick = () => setThemeStyle(b.dataset.theme); });
-  const fontSeg = document.getElementById('font-seg');
-  if (fontSeg) fontSeg.querySelectorAll('button').forEach(b => { b.onclick = () => setThemeFont(b.dataset.font); });
+  const wallSeg = document.getElementById('wall-seg');
+  if (wallSeg) wallSeg.querySelectorAll('button').forEach(b => { b.onclick = () => setThemeWall(b.dataset.wallPick); });
   const nightBtn = document.getElementById('night-toggle');
   if (nightBtn) nightBtn.onclick = toggleNightMode;
 

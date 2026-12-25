@@ -1,0 +1,56 @@
+/* ===== 沖ドキ =====
+   素材：夜の遊技機の樹脂ボタン、回胴の窓、ハイビスカスのランプ。
+   いちばん見たい金額は回胴の窓に出し、増えていれば両側の花が点く。数字の書体は M PLUS Rounded 1c（SIL OFL 1.1） */
+@font-face{font-family:OkiMaru;src:url(MPLUSRounded1c-ExtraBold-sub.ttf);unicode-range:U+20-7E}
+:root[data-skin=oki]{
+ --flower:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-13 -14 27 27'%3E%3Cg%3E%3Cpath transform='rotate(0)' d='M0-1.5C-5-3-7-8-4-10.5C-1-12.5 4-12 5-9C5.500-6 3-3 0-1.5Z'/%3E%3Cpath transform='rotate(72)' d='M0-1.5C-5-3-7-8-4-10.5C-1-12.5 4-12 5-9C5.500-6 3-3 0-1.5Z'/%3E%3Cpath transform='rotate(144)' d='M0-1.5C-5-3-7-8-4-10.5C-1-12.5 4-12 5-9C5.500-6 3-3 0-1.5Z'/%3E%3Cpath transform='rotate(216)' d='M0-1.5C-5-3-7-8-4-10.5C-1-12.5 4-12 5-9C5.500-6 3-3 0-1.5Z'/%3E%3Cpath transform='rotate(288)' d='M0-1.5C-5-3-7-8-4-10.5C-1-12.5 4-12 5-9C5.500-6 3-3 0-1.5Z'/%3E%3C/g%3E%3Cpath d='M0 0L10-12' stroke='%23000' stroke-width='1.8'/%3E%3Ccircle cx='10.500' cy='-11.500' r='2.300'/%3E%3C/svg%3E");
+ --fg:#fff7f6;--fg2:#f0d8e0;--fg3:#c9aebb;--muted:#f0d8e0;--gold:#ffd08a;
+ --plus:#79f2bb;--minus:#ff9fa6;--ok:#79f2bb;--warn:#ffd07d;--focus:#ffb4d3;
+ --edge:#e2a56f99;--inset:#0004;--win:#ff7fb333;--loss:#0005;--g-net:#ff9fcb;--g-work:#ffd08a;
+ --btn:linear-gradient(#ffffff26,transparent 46%),linear-gradient(var(--btn1),var(--btn2));--btn-sh:inset 0 1px #ffffff47,inset 0 0 0 1px #ffffff14,0 3px 0 var(--btn3);--btn-fg:#fff3f5;
+ --sel:linear-gradient(#ffffff99,transparent 44%),radial-gradient(ellipse at 50% 60%,#ffd9ea,#ff93c1);--sel-sh:inset 0 1px #fff,0 2px 0 #8c2355,0 0 10px #ff6da866;--sel-fg:#4a0626;
+ --sheet:linear-gradient(#ffffff12,transparent 70px),linear-gradient(var(--panel),var(--ink));--bar:var(--ink);
+ --nav:linear-gradient(#ffffff3d,#ffffff0a 2px,transparent 9px),repeating-linear-gradient(90deg,#ffffff07 0 1px,transparent 1px 3px),linear-gradient(#3b343b,#1d181e 55%,#120e13);
+ --window:linear-gradient(#a98c93,#f7e9df 16%,#fffdf6 48%,#f7e9df 84%,#a98c93);
+ --r-panel:13px;--r-ctl:9px;--r-btn:10px;--font-num:OkiMaru,"Hiragino Maru Gothic ProN",'IBM Plex Sans JP',sans-serif;--num-w:800}
+:root[data-skin=oki]{--wall:url(sunset.webp);--ink:#190a1b;--panel:#2d1330;--pane:linear-gradient(#34163acc,#220d25cc);--field:#4a2145d9;--line:#b87590a6;--pane-line:#d58f7a66;--rule:#e8a0a840;--btn1:#6d355f;--btn2:#43203f;--btn3:#1c0a1c}
+:root[data-skin=oki][data-wall=night]{--wall:url(night.webp);--ink:#06101f;--panel:#0c2138;--pane:linear-gradient(#0f2c47cc,#081a2ecc);--field:#153a56d9;--line:#5f9db5a6;--pane-line:#7fd0e052;--rule:#7fd0e040;--btn1:#28597a;--btn2:#153850;--btn3:#040f1b}
+:root[data-skin=oki][data-wall=resort]{--wall:url(resort.webp);--ink:#110c29;--panel:#211848;--pane:linear-gradient(#2a1f59cc,#19123acc);--field:#372a6cd9;--line:#9583cca6;--pane-line:#b9a4f052;--rule:#b9a4f040;--btn1:#55459a;--btn2:#33296a;--btn3:#0d0822}
+:root[data-skin=oki] .app::before{background:linear-gradient(#0005,#0002 40%,#0008),var(--wall) center/cover}
+:root[data-skin=oki] .header .star{background:radial-gradient(circle at 50% 55%,#fff,#ff93c1 45%,#e0246f);clip-path:none;-webkit-mask:var(--flower) center/contain no-repeat;mask:var(--flower) center/contain no-repeat}
+
+/* 回胴の窓と花ランプ：ホームの年間実取り分 */
+:root[data-skin=oki] .hero{margin:2px 0 10px;padding:4px 10px 12px;border-radius:14px;background:linear-gradient(160deg,#230b21c9,#0e040cbf);box-shadow:inset 0 0 0 1px #d58f7a8c,inset 0 0 0 3px #0c0309,inset 0 0 0 4px #6d3345}
+:root[data-skin=oki] .hero .period{color:#fff0ea}
+:root[data-skin=oki] .amount{position:relative;color:#a30a43;text-shadow:none;font-weight:800;letter-spacing:-.02em;font-size:clamp(28px,9.4vw,38px);line-height:54px;height:54px;border-radius:8px;overflow:hidden;background:var(--window);box-shadow:0 0 0 1px #2a0716,0 0 0 2.5px #e2a56f}
+:root[data-skin=oki] .amount:is(.pos){color:#b00a48}:root[data-skin=oki] .amount.neg{color:#23457e}
+:root[data-skin=oki] .amount:after{content:"";position:absolute;inset:0;background:linear-gradient(#3a0a1e73,transparent 20% 80%,#3a0a1e73);pointer-events:none}
+:root[data-skin=oki] .amount small{font-size:15px;margin:0 0 0 4px;align-self:auto}
+/* 花ランプは窓の両端。今年が増えていれば点く */
+:root[data-skin=oki] .hero:before,:root[data-skin=oki] .hero:after{content:"";position:absolute;z-index:1;bottom:13px;width:52px;height:52px;background:radial-gradient(circle at 50% 56%,#a98a66 8%,#8f5a70 30%,#6b3a50);-webkit-mask:var(--flower) center/contain no-repeat;mask:var(--flower) center/contain no-repeat}
+:root[data-skin=oki] .hero:before{left:14px}:root[data-skin=oki] .hero:after{right:14px;transform:scaleX(-1)}
+:root[data-skin=oki] .hero:has(.amount.pos):before,:root[data-skin=oki] .hero:has(.amount.pos):after{background:radial-gradient(circle at 50% 56%,#ffe27a 8%,#ff6aa8 32%,#ec1759 78%)}
+:root[data-skin=oki] .hero:has(.amount.pos){background:radial-gradient(circle at 12% 78%,#ff2f7a66,transparent 32%),radial-gradient(circle at 88% 78%,#ff2f7a66,transparent 32%),linear-gradient(160deg,#230b21c9,#0e040cbf)}
+@media(max-width:360px){:root[data-skin=oki] .hero:before,:root[data-skin=oki] .hero:after{width:40px;height:40px;bottom:19px}}
+/* 精算の合計は小さい窓 */
+:root[data-skin=oki] .dues{background:linear-gradient(160deg,#230b21c9,#0e040cbf);border-color:#d58f7a8c;padding:10px 4px 12px}
+:root[data-skin=oki] .dues>div+div{border-left:0}
+:root[data-skin=oki] .dues :is(b,div+div b){margin:5px 2px 0;height:40px;line-height:40px;border-radius:7px;color:#a30a43;font-weight:800;font-size:clamp(18px,5.700vw,23px);white-space:nowrap;background:var(--window);box-shadow:0 0 0 1px #2a0716,0 0 0 2px #e2a56f}
+
+/* 見出し：ハイビスカス */
+:root[data-skin=oki] :is(.an-card-title,.panel-title,.stock-section-title h2,.stock-panel-title>span:first-child,.event-title>span:first-child):before,:root[data-skin=oki] .todaypanel h2 span:before{content:"";display:inline-block;flex:none;width:18px;height:18px;margin-right:6px;vertical-align:-3px;background:#ff9fcb;-webkit-mask:var(--flower) center/contain no-repeat;mask:var(--flower) center/contain no-repeat}
+:root[data-skin=oki] :is(.an-card-title,.panel-title){justify-content:flex-start}:root[data-skin=oki] :is(.an-card-title,.panel-title):before{margin-right:0}
+
+/* 決定：機械でいちばん大きい紅のボタン */
+:root[data-skin=oki] :is(.set-btn-save,.cta,.hoshu-confirm-btn,.modal-btn.ok){color:#fff;font-weight:800;border:1px solid #4d0218;border-radius:12px;background:linear-gradient(#ffffff3d,transparent 40%),linear-gradient(#e01c4f,#b80c3b);box-shadow:inset 0 0 0 1px #ffffff2e,0 0 0 2px #ffc36b,0 4px 0 1px #6b3a16;text-shadow:0 1px 2px #5a0019;margin:3px 3px 6px}
+:root[data-skin=oki] :is(.chip,.an-tab,.event-add-btn,.set-icon-btn,.redeem-btn,.set-btn-add,.set-btn-cancel,.set-btn-save,.hoshu-confirm-btn):active:not(:disabled){transform:translateY(2px)}
+:root[data-skin=oki] .an-tabs{padding-bottom:4px}
+:root[data-skin=oki] .set-input{box-shadow:inset 0 2px 4px #0006}
+
+/* 下のナビ：実機の停止ボタン（金属の輪 → 樹脂の帽子） */
+:root[data-skin=oki] .bottom-nav{box-shadow:0 -1px #e2a56f9c,0 -6px 14px #0008}
+:root[data-skin=oki] .nav-btn{color:#e6d9de}
+:root[data-skin=oki] .nav-btn .icon{width:44px;height:44px;padding:13px;color:#f6dcd9;stroke-width:2;border:5px solid transparent;padding:8px;
+ background:radial-gradient(circle at 50% 112%,#8d2a3d,transparent 52%) padding-box,linear-gradient(#6b1c2e,#2f0912) padding-box,conic-gradient(from 20deg,#fdfbfa,#8f878c 14%,#4d464b 27%,#cfc8cb 40%,#f4f0f1 50%,#776f74 64%,#3f393d 77%,#b9b1b5 90%,#fdfbfa) border-box;box-shadow:0 0 0 1px #080507,0 2px 5px 1px #000b,inset 0 0 0 1.5px #0b0608}
+:root[data-skin=oki] .nav-btn.active .icon{color:#7a0a1c;stroke-width:2.4;
+ background:radial-gradient(circle,#fffaf0 20%,#ffd9bd 40%,#ff5a4c 78%,#d5082c) padding-box,conic-gradient(from 20deg,#fdfbfa,#8f878c 14%,#4d464b 27%,#cfc8cb 40%,#f4f0f1 50%,#776f74 64%,#3f393d 77%,#b9b1b5 90%,#fdfbfa) border-box;box-shadow:0 0 0 1px #080507,0 0 15px 3px #ff3b3b99,inset 0 0 0 1.5px #2b0508}

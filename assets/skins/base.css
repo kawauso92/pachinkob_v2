@@ -1,0 +1,73 @@
+/* 見た目の共通部分：どの部品に、どの役の色を塗るかだけを決める。色そのものは rail.css / oki.css
+   役は4つ：面(--pane) / 押せるもの(--btn) / 選択中(--sel) / 重なる画面(--sheet)。決定ボタンは形が違うので各ファイルに書く */
+:root[data-skin] :is(.panel,.box,.an-card,.summary-bar,.filter-section,.an-filter-section,.an-filter-summary,.stock-card,.sk-card,.set-details,.stock-panel,.dues,#records-list,.panel.pay){background:var(--pane);border:1px solid var(--pane-line);border-radius:var(--r-panel)}
+:root[data-skin] .detail-item{background:var(--inset);border:1px solid var(--rule);border-radius:var(--r-ctl)}
+:root[data-skin] :is(.chip,.filters button,.event-mode-btn,.an-tab,.sheet-actions button,.event-add-btn,.stock-reload-btn,.set-btn-add,.load-more,.redeem-btn,.set-icon-btn,.set-btn-cancel,.stock-actions button,.settle-due button,.claim-row-side button,.modal-btn.cancel,.event-delete){background:var(--btn);border:0;box-shadow:var(--btn-sh);color:var(--btn-fg);border-radius:var(--r-btn)}
+:root[data-skin] :is(.set-icon-btn.del,.event-delete,.delete-btn,.danger){color:var(--minus)}
+:root[data-skin] :is(.settle-due button.done,.claim-row-side button.done,.settle-due button:disabled){background:none;box-shadow:inset 0 0 0 1px var(--rule);color:var(--fg2)}
+:root[data-skin] :is(.settle-due,.claim-row) button.done{color:var(--ok)}
+:root[data-skin] :is(.seg,div.switch){background:var(--inset);border:0;box-shadow:inset 0 0 0 1px var(--line);border-radius:var(--r-btn);padding:2px}
+:root[data-skin] :is(.seg,div.switch) button{color:var(--fg2);border-radius:var(--r-btn);font-size:13px}
+:root[data-skin] :is(.chip.active,.chip.selected,.filters button.on,.filters .chip.active,.event-mode-btn.active,.an-tab.active,.sheet-actions button.on,.seg button[aria-pressed="true"],div.switch button[aria-pressed="true"],div.switch button.on){background:var(--sel);box-shadow:var(--sel-sh);color:var(--sel-fg);font-weight:700}
+:root[data-skin] button.switch{background:var(--inset);border:0;box-shadow:inset 0 0 0 1px var(--line);border-radius:99px;height:44px}
+:root[data-skin] button.switch[aria-pressed="true"]::after{background:var(--gold)}
+:root[data-skin] :is(.set-input,.an-filter-select,.tools select,dialog.app-sheet select){background-color:var(--field);border:1px solid var(--line);border-radius:var(--r-ctl);color:var(--fg)}
+:root[data-skin] select option{background:var(--ink);color:var(--fg)}
+:root[data-skin] :is(dialog.app-sheet,.detail-panel,.modal){background:var(--sheet);border-color:var(--edge)}
+:root[data-skin] .settings-overlay{background:var(--sheet)}
+:root[data-skin] .settings-head{background:var(--bar);border-bottom:1px solid var(--edge)}
+:root[data-skin] .header{background:var(--bar);border-bottom:1px solid var(--edge)}
+:root[data-skin] #write-status{background:var(--ink);color:var(--gold)}
+:root[data-skin] #write-status.done{color:var(--ok)}:root[data-skin] #write-status.failed{color:var(--minus)}
+:root[data-skin] :is(.close,.undo){background:var(--inset)}
+:root[data-skin] .sheetval{background:var(--inset);border-color:var(--edge)}
+:root[data-skin] :is(.line b,.pay>div b){color:var(--fg)}
+:root[data-skin] :is(.line b,.line.key b).pos{color:var(--plus)}:root[data-skin] .line b.neg{color:var(--minus)}
+:root[data-skin] .pay>div:last-child b{color:var(--gold)}
+:root[data-skin] :is(.pay>div,.dues>div,.stats>div)+div{border-left-color:var(--rule)}
+:root[data-skin] :is(.pay>div,.stock-account .acc-name)::after{color:var(--gold)}
+:root[data-skin] .stock-panel-title{border-bottom-color:var(--rule)}
+:root[data-skin] .set-row.selected{background:var(--inset)}
+:root[data-skin] .day{color:var(--fg)}
+:root[data-skin] .day.win{background:var(--win)}:root[data-skin] .day.loss{background:var(--loss)}
+:root[data-skin] .day.today{color:var(--gold);background:var(--inset);box-shadow:inset 0 0 0 1px var(--gold)}
+:root[data-skin] .day.selected{box-shadow:inset 0 0 0 2px var(--focus)}
+:root[data-skin] :is(.dow.sun,.day.sun,.event-week .sun,.rec-date .sun){color:#ff9ba3}:root[data-skin] :is(.dow.sat,.day.sat,.event-week .sat,.rec-date .sat){color:#a3ccff}
+:root[data-skin] .event-week button{background:var(--inset)}
+:root[data-skin] .event-week button[aria-pressed="true"]{background:var(--win);border-color:var(--gold)}
+:root[data-skin] .event-tag.green{color:#8af0c4}
+:root[data-skin] :is(.plot text){fill:var(--fg2)}
+:root[data-skin] .legend{color:var(--fg)}
+:root[data-skin] .legend i:before{background:var(--g-net)}:root[data-skin] .legend i+i:before{background:none;border-top-color:var(--g-work)}
+:root[data-skin] #home-stock-link{width:100%}
+
+/* 下のナビ：印を丸い台座にのせる */
+:root[data-skin] .app{padding-bottom:calc(98px + env(safe-area-inset-bottom))}
+:root[data-skin] .bottom-nav{height:calc(76px + env(safe-area-inset-bottom));border-top:0;background:var(--nav)}
+:root[data-skin] .nav-btn{background:none;gap:5px;padding:6px 0 4px;min-height:64px}
+:root[data-skin] .nav-btn.active::before{display:none}
+:root[data-skin] .nav-btn .icon{position:relative;width:40px;height:40px;padding:10px;border-radius:50%;overflow:visible}
+:root[data-skin] .nav-btn.active{color:var(--fg);font-weight:700}
+:root[data-skin] :is(button,.pay>div):active:not(:disabled){filter:brightness(1.2)}
+
+/* 見た目を絵で選ぶ */
+.skin-pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.skin-pick.three{grid-template-columns:repeat(3,1fr);margin-top:8px}
+.skin-pick[hidden]{display:none}
+.skin-pick button{min-height:44px;padding:4px 4px 7px;border-radius:12px;font-size:13px;color:var(--fg2);background:var(--inset);box-shadow:inset 0 0 0 1px var(--line)}
+.skin-pick i{display:block;height:64px;margin-bottom:5px;border-radius:9px;background:center/cover}
+.skin-pick button[aria-pressed="true"]{color:var(--sel-fg);background:var(--sel);box-shadow:var(--sel-sh);font-weight:700}
+[data-theme=race] i{background-image:url(nebula.webp)}[data-theme=oki] i,[data-wall-pick=sunset] i{background-image:url(sunset-thumb.webp)}
+[data-wall-pick=night] i{background-image:url(night-thumb.webp)}[data-wall-pick=resort] i{background-image:url(resort-thumb.webp)}
+
+/* さらに暗く：どの見た目でも、上から薄い黒を1枚かける */
+html.night body::after{content:"";position:fixed;inset:0;z-index:9998;background:#0006;pointer-events:none}
+html.night dialog[open]{filter:brightness(.72)}
+/* 選択欄の矢印と、狭い画面での収まり */
+:root[data-skin] :is(select.set-input,.an-filter-select,.tools select,dialog.app-sheet select){background-image:linear-gradient(45deg,transparent 50%,var(--gold) 50%),linear-gradient(135deg,var(--gold) 50%,transparent 50%);background-position:calc(100% - 14px) 52%,calc(100% - 9px) 52%;background-size:5px 5px;background-repeat:no-repeat;padding-right:24px}
+:root[data-skin] .stats>div{padding:0 2px}
+:root[data-skin] .stats b{font-size:clamp(12.5px,3.9vw,17px);white-space:nowrap}
+:root[data-skin] .monthly .switch button{font-size:12px;padding:0 8px}
+:root[data-skin] :is(.hint,.tools>small,.tab-content>.empty,#settle-list>.empty){color:var(--fg);text-shadow:0 0 4px var(--ink),0 0 2px var(--ink)}
+:root[data-skin] .event-warning{background:color-mix(in srgb,var(--ink) 80%,transparent)}
+@media(max-width:375px){:root[data-skin] .monthly:has(#home-view-seg){flex-wrap:wrap}:root[data-skin] #home-month-nav{flex:1;justify-content:space-between}:root[data-skin] #home-view-seg{flex:1 0 100%;display:grid;grid-template-columns:1fr 1fr}}
