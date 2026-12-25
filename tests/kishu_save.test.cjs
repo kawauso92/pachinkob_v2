@@ -13,7 +13,7 @@ run(html.match(/<script>([\s\S]*?)<\/script>/)[1]);
 // --- 機種候補（大リスト）：表の1行の読み取り、新台の判定、登録する形 ---
 const candStart = '// ==== 機種候補（大リスト）の純関数（ここから）', candEnd = '// ==== 機種候補（大リスト）の純関数（ここまで）';
 const cand = new Function(html.slice(html.indexOf(candStart), html.indexOf(candEnd)) + `
-  return { parseCandidate, parseCandidates, candidateStage, sortCandidates, candidateToKishu, kishuDoubt, kishuCheckCode, CHECKED_KISHU };`)();
+  return { parseCandidate, parseCandidates, candidateStage, sortCandidates, candidateToKishu, kishuDoubt, kishuCheckCode, CHECKED_KISHU, UNSURE_KISHU };`)();
 const sheetRow = (over = {}) => ({ '機種ID': 1, '正式名': 'テスト機', 'メーカー': '京楽', '導入日': '2026-12-01', '初当たり': 319.7, '平均連': 4,
   '1Rトータル': 9.5, '総出玉(初当たり1回)': 4800, 'ラウンド内訳(JSON)': [[420, 3], [1400, 10]], '時間効率(仮)': 220, '判定': '一致', ...over });
 const one = cand.parseCandidate(sheetRow());
@@ -30,6 +30,9 @@ assert.equal(cand.kishuDoubt(sameKishu, [one]), '');
 assert.match(cand.kishuDoubt({ ...sameKishu, heikin: sameKishu.heikin * 0.97, total1R: sameKishu.total1R * 1.03 }, [one]), /ボーダーが\d+\.\d%ちがう/);
 assert.equal(cand.kishuDoubt({ ...sameKishu, heikin: sameKishu.heikin * 0.97 }, [one]), '', '出玉の見積もりだけの差には付けない');
 assert.equal(cand.kishuDoubt({ name: '候補に無い', total1R: 9 }, [one]), '');
+cand.UNSURE_KISHU.add(cand.kishuCheckCode(sameKishu));
+assert.match(cand.kishuDoubt(sameKishu, [one]), /公表されていない/, '差が無くても印を残す');
+cand.UNSURE_KISHU.delete(cand.kishuCheckCode(sameKishu));
 cand.CHECKED_KISHU.add(cand.kishuCheckCode(doubtKishu));
 assert.equal(cand.kishuDoubt(doubtKishu, [doubtful]), '', '裏どり済みなら付けない');
 assert.notEqual(cand.kishuDoubt({ ...doubtKishu, total1R: doubtKishu.total1R + 0.01 }, [doubtful]), '', '値を変えたらまた付く');
