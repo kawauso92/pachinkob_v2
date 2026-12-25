@@ -11,4 +11,12 @@ assert.deepEqual(check('180:2 1370:10', '280:2 1400:10'), [], '出玉の見積�
 assert.deepEqual(check('90:1 360:4', '90:2 180:2 360:4 900:10'), [], '1R出玉どおりなら正しい');
 assert.deepEqual(check('300:3', '300:3 300:2 1000:10'), [], '候補に同じ出玉が2つあり、どちらかと合えば正しい');
 assert.deepEqual([check('300:3', null), mistakes(null, null)], [[], []]);
-console.log('PASS: ラウンド数の打ち間違いの判定');
+
+// 1年使っていない台：最近の記録がある台・大リストの台・試し打ちは消す対象にしない
+const unused = new Function('isTrialKishuName', html.slice(html.indexOf('function unusedKishus('), html.indexOf('function currentUnusedKishus(')) + 'return unusedKishus;')(n => n === '試し打ち');
+const kishus = ['使用中', '去年だけ', '記録なし', '候補の台', '試し打ち'].map(name => ({ name }));
+const records = [{ kishu: '使用中', date: '2025-12-25' }, { kishu: '去年だけ', date: '2025-12-24' }];
+const names = (r, c) => unused(kishus, r, c, '2026-12-25').map(k => k.name);
+assert.deepEqual(names(records, [{ name: '候補の台' }]), ['去年だけ', '記録なし']);
+assert.deepEqual([names([], [{ name: '候補の台' }]), names(records, [])], [[], []], '記録か候補を読めていなければ何も出さない');
+console.log('PASS: ラウンド数の打ち間違いと、1年使っていない台の判定');

@@ -796,6 +796,7 @@ button.panel.event{width:100%;text-align:left;font:inherit;}
         <div id="kishu-save-status" role="status" style="font-size:14px;overflow-wrap:anywhere"></div>
       </div>
       <div class="an-card" id="set-round-fix" hidden></div>
+      <div class="an-card" id="set-unused" hidden></div>
       <div class="an-card" id="set-kishu-list"></div>
       <div class="an-card" id="set-cand-list" hidden></div>
     </div>
@@ -3452,8 +3453,36 @@ async function fixRoundMistakes() {
   await runWrite('set-kishu', null, targets.size + '台のラウンド数を直しました', () => saveMaster('kishus', next), '保存中…');
   renderRoundFix();
 }
+// 1年使っていない台。大リストから足した台（正式名が同じ）と試し打ちは、まだ打っていないだけかもしれないので含めない
+function unusedKishus(kishus, records, candidates, today) {
+  if (!records.length || !candidates.length) return [];
+  const from = (Number(today.slice(0, 4)) - 1) + today.slice(4);
+  const keep = new Set([...records.filter(r => String(r.date || '').slice(0, 10) >= from).map(r => r.kishu), ...candidates.map(c => c.name)]);
+  return kishus.filter(k => !isTrialKishuName(k.name) && !keep.has(k.name));
+}
+function currentUnusedKishus() { return unusedKishus(MASTERS.kishus || [], ALL_RECORDS, CANDIDATES, todayStr()); }
+function renderUnusedKishus() {
+  const el = document.getElementById('set-unused');
+  if (!el) return;
+  const list = kishuView === 'reg' && candidateState === 'done' ? currentUnusedKishus() : [];
+  el.hidden = !list.length;
+  el.innerHTML = list.length ? `<details class="an-more"><summary>1年使っていない台　${list.length}台</summary>
+    <div class="cand-text">${list.map(k => escapeHtml(k.name)).join('、')}</div>
+    <div class="cand-text">稼働記録には影響しません。機種候補に無い古い台は、足し直すときに手入力になります。</div>
+    <button type="button" class="delete-btn" style="margin-top:10px" onclick="deleteUnusedKishus()">${list.length}台をまとめて消す</button></details>` : '';
+}
+function deleteUnusedKishus() {
+  const names = new Set(currentUnusedKishus().map(k => k.name));
+  if (!names.size) { renderUnusedKishus(); return; }
+  showConfirm(`1年使っていない${names.size}台を機種の一覧から消しますか？`, async () => {
+    if (!await runWrite('set-kishu', null, names.size + '台を消しました',
+        () => saveMaster('kishus', MASTERS.kishus.filter(k => !names.has(k.name))), '削除中…')) return;
+    cancelSetEdit('kishu');
+  });
+}
 function renderCandidateList() {
   renderRoundFix();
+  renderUnusedKishus();
   const el = document.getElementById('set-cand-list');
   if (!el || kishuView !== 'cand') return;
   if (candidateState === 'loading') { el.innerHTML = '<div class="loading">読み込み中…</div>'; return; }
@@ -3511,6 +3540,7 @@ async function registerCandidate(idEnc) {
 function renderKishuList() {
   renderKishuMakerFilter();
   renderRoundFix();
+  renderUnusedKishus();
   for (const view of ['reg', 'cand']) {
     const btn = document.getElementById('kishu-view-' + view);
     if (btn && btn.setAttribute) btn.setAttribute('aria-pressed', String(kishuView === view));
