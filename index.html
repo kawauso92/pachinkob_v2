@@ -536,8 +536,8 @@ body.settings-open .bottom-nav{display:none;}
 .set-row-sub{font-size:12px;color:var(--fg2);margin-top:2px;font-family:var(--font-num);overflow-wrap:anywhere;}
 .set-row-actions{display:flex;gap:6px;flex-shrink:0;}
 .set-row.selected{background:rgba(59,66,100,.35);border-radius:8px;padding:10px 8px;}
-.maker-filter-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
-.maker-filter-row .chip{min-height:44px;padding:0 12px;}
+.maker-filter-row{display:flex;gap:6px 4px;flex-wrap:wrap;margin-top:8px;}
+.maker-filter-row .chip{flex:1 1 auto;min-height:44px;padding:0 3px;font-size:12px;letter-spacing:0;text-align:center;}
 .master-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;}
 .master-tabs .an-tab{padding:0 4px;justify-content:center;min-width:0;min-height:44px;}
 .kishu-search-row{margin-bottom:4px;}
@@ -3312,7 +3312,8 @@ function buildRoundsGrid() {
 function kishuMakerOptions() {
   const present = new Set((MASTERS.kishus || []).map(k => String((k && k.maker) || '')));
   const extra = [...present].filter(m => m && !KISHU_MAKER_LIST.includes(m));
-  return [...KISHU_MAKER_LIST, ...extra, ''];
+  // 「未設定」は、当てはまる台があるか選択中のときだけ出す（ふだんは2段に収める）
+  return [...KISHU_MAKER_LIST, ...extra, ...(present.has('') || kishuMakerFilter.has('') ? [''] : [])];
 }
 
 function renderKishuMakerFilter() {

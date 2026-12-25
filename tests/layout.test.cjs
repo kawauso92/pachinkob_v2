@@ -197,7 +197,7 @@ const makerFilterHtml = el('set-kishu-maker-filter').innerHTML;
 assert.ok(makerFilterHtml.includes('aria-pressed="false"') && makerFilterHtml.includes('Sansei</button>'), 'メーカーはボタンとaria-pressed、Sansei表示');
 assert.ok(!makerFilterHtml.includes('>SanseiR&D<'), 'SanseiR&Dは表示だけSansei');
 assert.ok(makerFilterHtml.includes('>未設定<') && makerFilterHtml.includes('>その他<') && makerFilterHtml.includes('>未知<'), '未設定やその他のメーカーも選べる');
-assert.ok(html.includes('.maker-filter-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}'), 'メーカーは横並びで折り返す');
+assert.ok(html.includes('.maker-filter-row{display:flex;gap:6px 4px;flex-wrap:wrap;margin-top:8px;}'), 'メーカーは横並びで折り返す');
 let kishuListHtml = el('set-kishu-list').innerHTML;
 for (let i = 0; i < 5; i++) {
   assert.ok(kishuListHtml.includes(`editKishu(${i})`) && kishuListHtml.includes(`deleteKishu(${i})`), `全件の編集・削除（${i}）`);
